@@ -1,16 +1,22 @@
+import { parseEther } from 'viem';
 import { abi } from './kittyMarketplace.abi';
+import ContractClient from './contractClient';
 
 
 export default class KittyMarketPlaceService {
   contractAddress; // address
   user; // address
-  contract; // Web3.eth.Contract
-  contractPromise; // Promise<Web3.eth.Contract>
+  contract; // ContractClient
+  contractPromise; // Promise<ContractClient>
   kittyService; // KittyService
   marketSubscriptions = []; // [func]
+  unwatchEvents; // function to stop the contract event subscription
 
-  constructor(web3) {
-    this.web3 = web3;
+  /**
+   * @param {{ publicClient, walletClient }} clients viem clients
+   */
+  constructor(clients) {
+    this.clients = clients;
   }
 
   init = async (contractAddress, kittyService) => {
@@ -27,14 +33,11 @@ export default class KittyMarketPlaceService {
       throw new Error('No contract address! Attempting to use contract before initialization');
     }
 
-    this.contractPromise = this.web3.eth.getAccounts().then((accounts) => {
-      this.contract = new this.web3.eth.Contract(
-        abi,
-        this.contractAddress,
-        { from: accounts[0], }
-      );
+    this.contractPromise = this.clients.walletClient.getAddresses().then((accounts) => {
+      const contract = new ContractClient(this.clients, abi);
+      contract.address = this.contractAddress;
+      this.contract = contract;
       this.user = accounts[0];
-      // console.log('user: ', this.user, 'market contract: ', this.contract);
 
       return this.contract;
     });
@@ -71,13 +74,14 @@ export default class KittyMarketPlaceService {
     );
 
     const instance = await this.getContract();
-    instance.events.MarketTransaction()
-      .on('data', this.onMarketEvent)
-      .on('error', console.error);
+    if (this.unwatchEvents) {
+      // re-initialized (e.g. network change): drop the old subscription
+      this.unwatchEvents();
+    }
+    this.unwatchEvents = instance.watchEvents(['MarketTransaction'], this.onMarketEvent);
   }
 
-  onMarketEvent = (event) => {
-    const trans = event.returnValues;
+  onMarketEvent = ({ args: trans, }) => {
     const cleanTrans = {
       TxType: trans.TxType,
       owner: trans.owner.toLowerCase(),
@@ -102,8 +106,7 @@ export default class KittyMarketPlaceService {
     // to avoid revert as it spams the console with error messages
     // even though it's caught
     const instance = await this.getContract();
-    return instance.methods.getOffer(tokenId)
-      .call({ from: this.user, })
+    return instance.read('getOffer', [tokenId], this.user)
       .then((offer) => ({
         seller: offer.seller.toLowerCase(),
         price: offer.price,
@@ -129,9 +132,7 @@ export default class KittyMarketPlaceService {
 
   getAllTokenOnSale = async () => {
     const instance = await this.getContract();
-    const offerIds = await instance.methods
-      .getAllTokenOnSale()
-      .call({ from: this.user, });
+    const offerIds = await instance.read('getAllTokenOnSale', [], this.user);
 
     const offers = await this.getOffersForIds(offerIds);
     // console.log(`Sell offers loaded: `, offers);
@@ -149,9 +150,7 @@ export default class KittyMarketPlaceService {
   getAllSireOffers = async () => {
     // console.log('getting sire offers');
     const instance = await this.getContract();
-    const offerIds = await instance.methods
-      .getAllSireOffers()
-      .call({ from: this.user, });
+    const offerIds = await instance.read('getAllSireOffers', [], this.user);
 
     const offers = await this.getOffersForIds(offerIds);
     // console.log('Sire offers loaded: ', offers);
@@ -173,51 +172,39 @@ export default class KittyMarketPlaceService {
     // throw if market is NOT operator
     // call contract to sell kitty
     const instance = await this.getContract();
-    const priceInWei = this.web3.utils
-      .toWei(price, 'ether');
+    const priceInWei = parseEther(String(price));
 
-    return instance.methods
-      .setOffer(priceInWei, kittyId)
-      .send({ from: this.user, })
+    return instance.write('setOffer', [priceInWei, kittyId], this.user)
       .then(() => true);
   }
 
   buyKitty = async (offer) => {
     // TODO: check user balance for insufficient funds
     const instance = await this.getContract();
-    return instance.methods
-      .buyKitty(offer.tokenId)
-      .send({ from: this.user, value: offer.price, })
+    return instance.write('buyKitty', [offer.tokenId], this.user, offer.price)
       .then(() => true);
   }
 
   setSireOffer = async (kittyId, price) => {
     const instance = await this.getContract();
-    const priceInWei = this.web3.utils
-      .toWei(price, 'ether');
+    const priceInWei = parseEther(String(price));
     // console.log(`Creating sire offer of ${price} for kittyId: ${kittyId}`);
 
-    return instance.methods
-      .setSireOffer(priceInWei, kittyId)
-      .send({ from: this.user, })
+    return instance.write('setSireOffer', [priceInWei, kittyId], this.user)
       .then(() => true);
   }
 
   buySireRites = async (offer, matronId) => {
     // console.log('buySireRites:: offer: ', offer, ' matronId: ', matronId);
     const instance = await this.getContract();
-    return instance.methods
-      .buySireRites(offer.tokenId, matronId)
-      .send({ from: this.user, value: offer.price, })
+    return instance.write('buySireRites', [offer.tokenId, matronId], this.user, offer.price)
       .then(() => true);
   }
 
   removeOffer = async (tokenId) => {
     // console.log('Removing offer for kittyId:', tokenId);
     const instance = await this.getContract();
-    return instance.methods
-      .removeOffer(tokenId)
-      .send({ from: this.user, })
+    return instance.write('removeOffer', [tokenId], this.user)
       .then(() => true);
   }
 }

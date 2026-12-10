@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { formatEther } from 'viem';
 import { PropTypes } from 'prop-types';
 import {
   ButtonGroup, Button, Badge, Row
@@ -12,7 +13,6 @@ import { selectKittyById } from '../cat/catSlice';
 import { MediumCatContainer } from '../cat/CatBoxContainers';
 import { ParentType } from './breedSlice';
 import { selectOfferByKittyId } from '../market/offerSlice';
-import Service from '../js/service';
 
 export const BreedListType = {
   user: 'Your Kitties',
@@ -155,7 +155,7 @@ export default function BreedList(props) {
         </Button>
       </ButtonGroup>
       <Row>
-        <span>{model.offer ? `${Service.web3.utils.fromWei(model.offer.price)} ETH ` : ''}</span>
+        <span>{model.offer ? `${formatEther(BigInt(model.offer.price))} ETH ` : ''}</span>
         <Badge
           variant={readyStatus.isReady ? 'success' : 'secondary'}
           className="m-1"

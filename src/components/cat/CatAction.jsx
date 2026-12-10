@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { formatEther } from 'viem';
 import PropTypes from 'prop-types';
 import {
   Button, Alert, InputGroup, Form
@@ -7,7 +8,6 @@ import styled from 'styled-components';
 import { NavLink } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 
-import Service from '../js/service';
 import { selectOfferByKittyId } from '../market/offerSlice';
 import { sireOfferSelected } from '../breed/breedSlice';
 
@@ -111,7 +111,7 @@ export default function CatAction(props) {
       if (!offer) {
         break;
       }
-      const priceInEth = Service.web3.utils.fromWei(offer.price, 'ether');
+      const priceInEth = formatEther(BigInt(offer.price));
       let sellButton;
       if (user !== offer.seller) {
         sellButton = offer.isSireOffer

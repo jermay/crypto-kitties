@@ -12,7 +12,7 @@ which was shut down in 2022, so that deployment and the hosted site are retired.
 
 Contracts: solidity, truffle, ganache
 
-Front End: vite, react, redux, html, CSS, javascript, react-bootstrap, styled-components, redux-sagas
+Front End: vite, react, viem, redux, html, CSS, javascript, react-bootstrap, styled-components, redux-sagas
 
 Testing: mocha, chai, truffle-assertions
 

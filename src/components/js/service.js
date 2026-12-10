@@ -1,4 +1,4 @@
-import Web3 from 'web3';
+import { createPublicClient, createWalletClient, custom } from 'viem';
 import KittyService from './kitty.service';
 import KittyMarketPlaceService from './kittyMarketPlace.service';
 import WalletService from './walletService';
@@ -13,22 +13,28 @@ const CONTRACT_ADDRESSES_URL = `${import.meta.env.BASE_URL}contract-addresses.js
 export default class Service {
   static chainIdToAddress;
 
-  static web3;
+  static publicClient; // viem PublicClient (reads, gas estimates, receipts, events)
+  static walletClient; // viem WalletClient (accounts, transactions)
   static kitty;
   static market;
   static wallet;
 
-  static web3ProviderAvailable = () => Boolean(Web3.givenProvider);
+  static web3ProviderAvailable = () => Boolean(window.ethereum);
 
   static initServices = () => {
     if (!Service.web3ProviderAvailable()) {
       throw new Error('No web 3 provider available. Please install Metamask');
     }
 
-    this.web3 = new Web3(Web3.givenProvider);
-    this.kitty = new KittyService(Service.web3);
-    this.market = new KittyMarketPlaceService(Service.web3);
-    this.wallet = new WalletService(Service.web3);
+    const transport = custom(window.ethereum);
+    // poll every second for events and receipts: local Ganache mines instantly
+    this.publicClient = createPublicClient({ transport, pollingInterval: 1000, });
+    this.walletClient = createWalletClient({ transport, });
+
+    const clients = { publicClient: Service.publicClient, walletClient: Service.walletClient, };
+    this.kitty = new KittyService(clients);
+    this.market = new KittyMarketPlaceService(clients);
+    this.wallet = new WalletService(clients);
   }
 
   static loadContractAddresses = async () => {

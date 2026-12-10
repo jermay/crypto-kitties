@@ -1,5 +1,6 @@
 import EventEmitter from 'events';
 import { abi } from './abi';
+import ContractClient from './contractClient';
 import { kittyCooldowns, zeroAddress } from './kittyConstants';
 
 export default class KittyService extends EventEmitter {
@@ -11,16 +12,21 @@ export default class KittyService extends EventEmitter {
 
   contractAddress; // address
   user; // address
-  contract; // Web3.eth.Contract
-  contractPromise; // Promise<Web3.eth.Contract>
+  contract; // ContractClient
+  contractPromise; // Promise<ContractClient>
+  unwatchEvents; // function to stop the contract event subscription
 
-  constructor(web3) {
+  /**
+   * @param {{ publicClient, walletClient }} clients viem clients
+   */
+  constructor(clients) {
     super();
-    this.web3 = web3;
+    this.clients = clients;
   }
 
   init = async (contractAddress) => {
     this.contractAddress = contractAddress;
+    this.contract = null;
     await this.createContractInstance(contractAddress);
     this.subscribeToEvents();
   }
@@ -30,14 +36,11 @@ export default class KittyService extends EventEmitter {
       throw new Error('No contract address! Attempting to use contract before initialization');
     }
 
-    this.contractPromise = this.web3.eth.getAccounts().then((accounts) => {
-      this.contract = new this.web3.eth.Contract(
-        abi,
-        this.contractAddress,
-        { from: accounts[0], }
-      );
+    this.contractPromise = this.clients.walletClient.getAddresses().then((accounts) => {
+      const contract = new ContractClient(this.clients, abi);
+      contract.address = this.contractAddress;
+      this.contract = contract;
       this.user = accounts[0];
-      // console.log('user: ', this.user, 'kitty contract: ', this.contract);
 
       return this.contract;
     });
@@ -67,22 +70,19 @@ export default class KittyService extends EventEmitter {
     );
 
     const instance = await this.getContract();
-    instance.events.Birth()
-      .on('data', this.onContractEvent)
-      .on('error', console.error);
-
-    instance.events.KittyCreatorAdded()
-      .on('data', this.onContractEvent)
-      .on('error', console.error);
-
-    instance.events.KittyCreatorRemoved()
-      .on('data', this.onContractEvent)
-      .on('error', console.error);
+    if (this.unwatchEvents) {
+      // re-initialized (e.g. network change): drop the old subscription
+      this.unwatchEvents();
+    }
+    this.unwatchEvents = instance.watchEvents(
+      Object.values(KittyService.eventNames),
+      this.onContractEvent
+    );
   }
 
   /**
    * Extracts data for the Brith event
-   * @param {*} values web3 event return values
+   * @param {*} values event args
    */
   getBirthEventData = (values) => ({
     // remove checksum capitalization for comparison consistancy
@@ -97,7 +97,7 @@ export default class KittyService extends EventEmitter {
    * Extacts the event data for the
    * KittyCreatorAdded and KittyCreatorRemoved events
    * as both events have the same params
-   * @param {*} values web3 event return values
+   * @param {*} values event args
    */
   getKittyCreatorEventData = (values) => ({
     // remove checksum capitalization for comparison consistancy
@@ -108,10 +108,9 @@ export default class KittyService extends EventEmitter {
    * Extracts a sanitized version of the event return values.
    * Uses the event name to call the appropriate extractor
    * @param {string} eventName contract event name
-   * @param {*} values web3 event return values
+   * @param {*} values event args
    */
   getContractEventData = (eventName, values) => {
-    // remove the extra stuff added by web3.js
     let data = {};
     switch (eventName) {
       case KittyService.eventNames.Birth:
@@ -134,12 +133,9 @@ export default class KittyService extends EventEmitter {
    * Handles events coming from the contract
    * Extracts sanitizes the event data and re-emits the event
    * to subscribers of the service
-   * @param {*} eventArgs the web3.js event
+   * @param {{ eventName: string, args: object }} event the contract event
    */
-  onContractEvent = (eventArgs) => {
-    const values = eventArgs.returnValues;
-    const eventName = eventArgs.event;
-
+  onContractEvent = ({ eventName, args: values, }) => {
     const data = this.getContractEventData(eventName, values);
     this.emit(eventName, data);
     // console.log('KittyService::onContractEvent: ', eventName, data);
@@ -151,9 +147,7 @@ export default class KittyService extends EventEmitter {
    */
   isUserOwner = async () => {
     const instance = await this.getContract();
-    return instance.methods
-      .isOwner()
-      .call({ from: this.user, });
+    return instance.read('isOwner', [], this.user);
   }
 
   /**
@@ -163,9 +157,7 @@ export default class KittyService extends EventEmitter {
    */
   isUserKittyCreator = async () => {
     const instance = await this.getContract();
-    return instance.methods
-      .isKittyCreator(this.user)
-      .call({ from: this.user, });
+    return instance.read('isKittyCreator', [this.user], this.user);
   }
 
   /**
@@ -174,9 +166,7 @@ export default class KittyService extends EventEmitter {
    */
   getAllKittyCreators = async () => {
     const instance = await this.getContract();
-    return instance.methods
-      .getKittyCreators()
-      .call({ from: this.user, })
+    return instance.read('getKittyCreators', [], this.user)
       .then((creators) => creators
         .filter((c) => c !== zeroAddress)
         // remove checksum capitalization for comparison consistancy
@@ -190,9 +180,7 @@ export default class KittyService extends EventEmitter {
    */
   addKittyCreator = async (address) => {
     const instance = await this.getContract();
-    return instance.methods
-      .addKittyCreator(address)
-      .send({ from: this.user, })
+    return instance.write('addKittyCreator', [address], this.user)
       .then((txRecepit) => txRecepit.transactionHash);
   };
 
@@ -203,9 +191,7 @@ export default class KittyService extends EventEmitter {
    */
   removeKittyCreator = async (address) => {
     const instance = await this.getContract();
-    return instance.methods
-      .removeKittyCreator(address)
-      .send({ from: this.user, })
+    return instance.write('removeKittyCreator', [address], this.user)
       .then((txRecepit) => txRecepit.transactionHash);
   };
 
@@ -218,9 +204,7 @@ export default class KittyService extends EventEmitter {
    */
   createGen0Kitty = async (dna) => {
     const instance = await this.getContract();
-    return instance.methods
-      .createKittyGen0(dna)
-      .send({ from: this.user, })
+    return instance.write('createKittyGen0', [dna], this.user)
       .then((txRecepit) => txRecepit.transactionHash);
   }
 
@@ -231,9 +215,7 @@ export default class KittyService extends EventEmitter {
    */
   getGen0Count = async () => {
     const instance = await this.getContract();
-    return instance.methods
-      .getGen0Count()
-      .call()
+    return instance.read('getGen0Count')
       .catch((err) => {
         console.error(err);
         return err;
@@ -247,9 +229,7 @@ export default class KittyService extends EventEmitter {
    */
   getGen0Limit = async () => {
     const instance = await this.getContract();
-    return instance.methods
-      .CREATION_LIMIT_GEN0()
-      .call()
+    return instance.read('CREATION_LIMIT_GEN0')
       .catch((err) => {
         console.error(err);
         return err;
@@ -258,9 +238,7 @@ export default class KittyService extends EventEmitter {
 
   getKitty = async (id) => {
     const instance = await this.getContract();
-    return instance.methods
-      .getKitty(id)
-      .call()
+    return instance.read('getKitty', [id])
       .then((kitty) => ({
         kittyId: id,
         genes: kitty.genes,
@@ -277,9 +255,7 @@ export default class KittyService extends EventEmitter {
 
   getKitties = async () => {
     const instance = await this.getContract();
-    const kittyIds = await instance.methods
-      .kittiesOf(this.user)
-      .call({ from: this.user, });
+    const kittyIds = await instance.read('kittiesOf', [this.user], this.user);
 
     const promises = kittyIds.map((id) => this.getKitty(id));
     this.kitties = await Promise.all(promises);
@@ -301,25 +277,19 @@ export default class KittyService extends EventEmitter {
 
   breed = async (mumId, dadId) => {
     const instance = await this.getContract();
-    return instance.methods
-      .breed(dadId, mumId)
-      .send({ from: this.user, })
+    return instance.write('breed', [dadId, mumId], this.user)
       .then((result) => result.transactionHash);
   }
 
   isApproved = async (address) => {
     const instance = await this.getContract();
-    return instance.methods
-      .isApprovedForAll(this.user, address)
-      .call({ from: this.user, });
+    return instance.read('isApprovedForAll', [this.user, address], this.user);
   }
 
   approve = async (address) => {
     // set the market as an approved operator
     const instance = await this.getContract();
-    return instance.methods
-      .setApprovalForAll(address, true)
-      .send({ from: this.user, })
+    return instance.write('setApprovalForAll', [address, true], this.user)
       .then(() => true);
   }
 }
