@@ -1,6 +1,7 @@
+/* eslint-disable import/prefer-default-export */
 // adapted from https://github.com/arcticfrostgaming/lumio
 
-const colorObj = {
+export const colorObj = {
   10: { color: '#241C1C', name: 'Rough Coal 1', },
   11: { color: '#322726', name: 'Rough Coal 2', },
   12: { color: '#443533', name: 'Rough Coal 3', },
@@ -93,6 +94,3 @@ const colorObj = {
   99: { color: '#222222', name: 'Greys 9', },
 };
 
-module.exports = {
-  colorObj,
-};

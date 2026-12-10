@@ -12,7 +12,7 @@ which was shut down in 2022, so that deployment and the hosted site are retired.
 
 Contracts: solidity, truffle, ganache
 
-Front End: react, redux, html, CSS, javascript, react-bootstrap, styled-components, redux-sagas
+Front End: vite, react, redux, html, CSS, javascript, react-bootstrap, styled-components, redux-sagas
 
 Testing: mocha, chai, truffle-assertions
 
@@ -78,9 +78,7 @@ https://guide.cryptokitties.co/guide/cat-features/cooldown-speed
    To use the Truffle console against Ganache: `truffle console --network ganache`.
 6. Optional: seed some test data with `npm run seed:local`. This creates gen 0 kitties as the first Ganache account, puts some up for sale and for siring on the marketplace, and gives two kitties to the second account.
 7. In MetaMask, add a network for `http://127.0.0.1:7545` with chain ID `1337`, and import Ganache accounts using their private keys (key icon in the Ganache app). The first account deployed the contracts. It is the contract owner and the only kitty creator, so it sees the Factory and Admin pages.
-8. Run the app with `npm start` and open a browser to `http://localhost:3000`
-
-   Until the front end is moved off react-scripts 3, newer Node versions need the legacy OpenSSL provider: `NODE_OPTIONS=--openssl-legacy-provider npm start` (bash) or `$env:NODE_OPTIONS="--openssl-legacy-provider"; npm start` (PowerShell).
+8. Run the app with `npm start` (Vite dev server) and open a browser to `http://localhost:3000`. `npm run build` builds the front end into `dist/`.
 
 #### Bootcamp project template
 https://github.com/Ivan-on-Tech-Academy/academy-kitties-template/tree/master

@@ -8,7 +8,7 @@ import WalletService from './walletService';
  * Written by `npm run deploy:local` (scripts/export-addresses.js) and
  * served from /public. Not committed: every Ganache workspace has its own addresses.
  */
-const CONTRACT_ADDRESSES_URL = `${process.env.PUBLIC_URL}/contract-addresses.json`;
+const CONTRACT_ADDRESSES_URL = `${import.meta.env.BASE_URL}contract-addresses.json`;
 
 export default class Service {
   static chainIdToAddress;
