@@ -1,10 +1,10 @@
 /* eslint-disable no-param-reassign */
+import {
+  createEntityAdapter, createSlice, createAsyncThunk, createSelector,
+} from '@reduxjs/toolkit';
 import Service from '../js/service';
 import { selectAllNetworks } from './networkSlice';
 
-const {
-  createEntityAdapter, createSlice, createAsyncThunk, createSelector,
-} = require('@reduxjs/toolkit');
 
 const walletAdapter = createEntityAdapter();
 

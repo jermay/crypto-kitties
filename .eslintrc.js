@@ -8,12 +8,15 @@ module.exports = {
     'airbnb/rules/react',
     'airbnb/hooks'
   ],
-  parser: 'babel-eslint',
+  parser: '@babel/eslint-parser',
   parserOptions: {
+    requireConfigFile: false,
+    babelOptions: {
+      presets: ['@babel/preset-react'],
+    },
     ecmaFeatures: {
       jsx: true,
     },
-    ecmaVersion: 8,
     sourceType: 'module',
   },
   plugins: [
@@ -33,7 +36,9 @@ module.exports = {
     'no-multiple-empty-lines': ['error', { max: 2, }],
     'prefer-destructuring': ['error', { 'object': true, 'array': false }],
     'no-console': ['error', { allow: ['warn', 'error'] }],
-    'lines-between-class-members': ['error', 'always', { 'exceptAfterSingleLine': true }]
+    'lines-between-class-members': ['error', 'always', { 'exceptAfterSingleLine': true }],
+    // line endings are handled by git (core.autocrlf), not by the linter
+    'linebreak-style': 'off',
   },
   globals: {
     // testing
