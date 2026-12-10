@@ -1,17 +1,12 @@
 # crypto-kitties
 A Crypto Kitties clone. For fun... and maybe food for the Crypto Zombies tutorial! Mwuahahah!
 
-Hosted on Netlify: https://mayjer-academy-kitties.netlify.app/
-
 Original project, check them out!<br>
 https://www.cryptokitties.co/
 
 ### Contracts
-Deployed on Ropsten
-
-Kitties: https://ropsten.etherscan.io/address/0xd4bcc3f1c483ea10fdb97523357ca660e6b3c71e
-
-Marketplace: https://ropsten.etherscan.io/address/0xa67e70910341ddf96537f005280a4417b5b29578
+The app runs against a local Ganache chain. (It was originally deployed to the Ropsten test net,
+which was shut down in 2022, so that deployment and the hosted site are retired.)
 
 ### Tech Stack
 
@@ -23,15 +18,13 @@ Testing: mocha, chai, truffle-assertions
 
 ### Usage
 
-1. Requires an Etherem wallet like <a href="https://metamask.io/" target="_blank">MetaMask</a>
+1. Requires an Ethereum wallet like <a href="https://metamask.io/" target="_blank">MetaMask</a>
 
-2. You'll need some test ETH on the Ropsten network. Visit a <a href="https://faucet.dimensions.network/" target="_blank">faucet</a> to get some free test ETH. Make sure you've set your wallet network to `Ropsten`.
+2. Set up and run the project locally (see [Running the project locally](#running-the-project-locally) below).
 
-3. Visit the <a href="https://mayjer-academy-kitties.netlify.app/" target="_blank">Academy Kitties</a> website.
+3. Make sure your wallet is on the Ganache network. Press the "Connect" button. This will connect the wallet to the app so it can query the blockchain for your kitties.
 
-4. Make sure your wallet is on the `Ropsten` test network. Press the "Connect" button. This will connect the wallet to the app so it can query the blockchain for your kitties.
-
-5. Head over to the Marketplace to get some kitties! Once you have 2 kitties you can breed them and have kittens.
+4. Head over to the Marketplace to get some kitties! Once you have 2 kitties you can breed them and have kittens.
 
 ### Academy Kitties DNA
 
@@ -75,29 +68,19 @@ https://guide.cryptokitties.co/guide/cat-features/cooldown-speed
 
 ## Running the project locally
 
-1. Have node `12.x` installed
+1. Have a current Node.js LTS installed
 2. Install the Truffle suite globally via `npm install -g truffle`
 3. `npm install` to install the project dependencies
-4. You'll need a local ETH blockchain like Ganache. Can use either the <a href="https://www.trufflesuite.com/ganache" target="_blank">graphical interface</a> or the CLI (`npm install -g ganache-cli`). If using the graphical app create a new workspace and link the truffle config file `/truffle-config.js` to the workspace.
-5. Deploy the contracts
-   1. `truffle console`
-   2. `migrate`
-6. Copy the `KittyContract` and `KittyMarketPlace` contract deployed addresses into `/src/components/js/service.js` into the `static chainIdToAddress` variable with ID `0x539` (this is the chain ID for Ganache)
-7. Run the app with `npm start` and open a browser to `http://localhost:3000`
+4. Run a local ETH blockchain with the Ganache <a href="https://archive.trufflesuite.com/ganache/" target="_blank">graphical interface</a> on port `7545` (the `ganache` network in `truffle-config.js`). Create a new workspace and link the truffle config file `/truffle-config.js` to it.
+5. Deploy the contracts: `npm run deploy:local`
 
-## Deploy to Test Net
+   This runs `truffle migrate --reset --network ganache`, then writes the deployed `KittyFactory` and `KittyMarketPlace` addresses to `public/contract-addresses.json` (keyed by chain ID, `0x539` for Ganache), where the app loads them from. The file is not committed, so run this again whenever you redeploy or switch Ganache workspaces.
+   To use the Truffle console against Ganache: `truffle console --network ganache`.
+6. Optional: seed some test data with `npm run seed:local`. This creates gen 0 kitties as the first Ganache account, puts some up for sale and for siring on the marketplace, and gives two kitties to the second account.
+7. In MetaMask, add a network for `http://127.0.0.1:7545` with chain ID `1337`, and import Ganache accounts using their private keys (key icon in the Ganache app). The first account deployed the contracts. It is the contract owner and the only kitty creator, so it sees the Factory and Admin pages.
+8. Run the app with `npm start` and open a browser to `http://localhost:3000`
 
-Deploying the project contracts to a test net requires a `.env` config file which expects the following entries. You can get a free Infura API key by creating an account at their website <a href="https://infura.io/" target="_blank">here</a>.
-
-```
-# 12 word seed phrase for the test net HD wallet provider
-MNEMONIC=
-
-# Infura project ID for the hosted ETH node
-INFURA_PROJECT_ID=
-```
-
-Follow the local deployment instructions above except use `truffle console --network ropsten` (or your test network of choice).
+   Until the front end is moved off react-scripts 3, newer Node versions need the legacy OpenSSL provider: `NODE_OPTIONS=--openssl-legacy-provider npm start` (bash) or `$env:NODE_OPTIONS="--openssl-legacy-provider"; npm start` (PowerShell).
 
 #### Bootcamp project template
 https://github.com/Ivan-on-Tech-Academy/academy-kitties-template/tree/master

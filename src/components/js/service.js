@@ -3,20 +3,15 @@ import KittyService from './kitty.service';
 import KittyMarketPlaceService from './kittyMarketPlace.service';
 import WalletService from './walletService';
 
+/**
+ * Contract addresses per chainId, e.g. { "0x539": { kitty, market } }.
+ * Written by `npm run deploy:local` (scripts/export-addresses.js) and
+ * served from /public. Not committed: every Ganache workspace has its own addresses.
+ */
+const CONTRACT_ADDRESSES_URL = `${process.env.PUBLIC_URL}/contract-addresses.json`;
+
 export default class Service {
-  static chainIdToAddress = {
-    // '0x1': // Etereum MainNet
-    '0x3': {
-      // Ropsten Test'
-      kitty: '0xD4Bcc3f1C483Ea10fDb97523357CA660E6B3c71E',
-      market: '0xa67e70910341DDF96537F005280a4417b5B29578',
-    },
-    '0x539': {
-      // Ganache Local
-      kitty: '0x9312e2681EC932ab10a8733F4Ff60B4068D32B6F',
-      market: '0xe59ff6CF2f513Ea166D6af2226D78705906EA6bB',
-    },
-  };
+  static chainIdToAddress;
 
   static web3;
   static kitty;
@@ -36,10 +31,26 @@ export default class Service {
     this.wallet = new WalletService(Service.web3);
   }
 
+  static loadContractAddresses = async () => {
+    if (!Service.chainIdToAddress) {
+      const response = await fetch(CONTRACT_ADDRESSES_URL, { cache: 'no-store', });
+      if (!response.ok) {
+        throw new Error(
+          'Contract addresses not found. Deploy the contracts with `npm run deploy:local` first.'
+        );
+      }
+      Service.chainIdToAddress = await response.json();
+    }
+    return Service.chainIdToAddress;
+  }
+
   static initContracts = async (chainId) => {
-    const contractAddresses = this.chainIdToAddress[chainId];
+    const chainIdToAddress = await Service.loadContractAddresses();
+    const contractAddresses = chainIdToAddress[chainId];
     if (!contractAddresses) {
-      throw new Error(`Contract init error. Unsupported chainId: ${chainId}`);
+      throw new Error(
+        `Contract init error. No contracts deployed for chainId: ${chainId}. Run \`npm run deploy:local\`.`
+      );
     }
 
     Service.kitty.init(contractAddresses.kitty);
