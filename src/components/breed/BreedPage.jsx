@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { formatEther } from 'viem';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   Row, Col, Button, ButtonGroup
@@ -8,7 +9,6 @@ import styled from 'styled-components';
 import BreedList, { BreedListType } from './BreedList';
 import CatBox from '../cat/CatBox';
 import { CatModel } from '../js/catFactory';
-import Service from '../js/service';
 import { BreedProgress, breedReset } from './breedSlice';
 import { selectKittyById, selectKittyIdsByOwner } from '../cat/catSlice';
 import { selectOfferByKittyId, selectSireOfferIdsForBreeding } from '../market/offerSlice';
@@ -96,7 +96,7 @@ export default function BreedPage() {
   };
 
   const sireCostTxt = sireOffer
-    ? ` (${Service.web3.utils.fromWei(sireOffer.price, 'ether')} ETH)` : '';
+    ? ` (${formatEther(BigInt(sireOffer.price))} ETH)` : '';
 
   // Set Parents
   const parentBoxes = [
