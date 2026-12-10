@@ -26,3 +26,6 @@ npm-debug.log*
 /.claude/
 /CLAUDE.md
 /CLAUDE.local.md
+
+# local contract deployment addresses (npm run deploy:local)
+/public/contract-addresses.json
