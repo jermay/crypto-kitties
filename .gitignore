@@ -21,3 +21,8 @@ dist
 
 npm-debug.log*
 *.log
+
+# Claude Code (local only)
+/.claude/
+/CLAUDE.md
+/CLAUDE.local.md
