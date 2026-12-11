@@ -14,6 +14,8 @@ import { selectKittyById, selectKittyIdsByOwner } from '../cat/catSlice';
 import { selectOfferByKittyId, selectSireOfferIdsForBreeding } from '../market/offerSlice';
 import { approveParent, breed, sire } from './breedSaga';
 import { MediumCatContainer } from '../cat/CatBoxContainers';
+import ApproveMarket from '../market/ApproveMarket';
+import { selectIsApproved } from '../wallet/walletSlice';
 
 const PlaceHolder = styled.div`
     color: white;
@@ -40,8 +42,12 @@ export default function BreedPage() {
   } = useSelector((state) => state.breed);
 
   const wallet = useSelector((state) => state.wallet);
+  const marketApproved = useSelector(selectIsApproved);
   const kittyList = useSelector((state) => selectKittyIdsByOwner(state, wallet.account));
   const sireList = useSelector((state) => selectSireOfferIdsForBreeding(state, wallet.account));
+
+  // start fresh next time: don't come back to an old selection or success view
+  useEffect(() => () => dispatch(breedReset()), [dispatch]);
 
   const [list, setList] = useState(kittyList);
   const [listType, setListType] = useState(BreedListType.user);
@@ -124,6 +130,20 @@ export default function BreedPage() {
   let instructionContent;
   switch (progress) {
     case BreedProgress.READY:
+      // buying sire rites makes the marketplace breed your mum kitty,
+      // so the marketplace needs operator approval first
+      if (sireOffer && !marketApproved) {
+        instructionContent = (
+          <div className="d-flex justify-content-center">
+            <ApproveMarket
+              message={'To buy siring rights, the Marketplace needs your permission to breed '
+                + 'your mum kitty with the sire on your behalf.'}
+              handleApproveCancel={onResetParents}
+            />
+          </div>
+        );
+        break;
+      }
       instructionContent = (
         <Button
           className="mt-2"

@@ -24,6 +24,14 @@ const initialState = {
   error: null,
 };
 
+// after a kitten is born the old parents are on cooldown:
+// choosing a new parent starts a new breeding round
+function startNewRoundIfBorn(state) {
+  if (state.progress === BreedProgress.BIRTH) {
+    Object.assign(state, initialState);
+  }
+}
+
 const breedSlice = createSlice({
   name: 'breed',
   initialState,
@@ -34,13 +42,15 @@ const breedSlice = createSlice({
     setParent: {
       reducer(state, action) {
         const { parentId, parentType, } = action.payload;
+        startNewRoundIfBorn(state);
+
         if (parentType === ParentType.MUM) {
           state.mumId = parentId;
         } else {
           state.dadId = parentId;
-          if (parentType === ParentType.SIRE) {
-            state.sireOfferId = parentId;
-          }
+          // an own dad replaces any sire offer chosen before,
+          // otherwise breeding would still buy that offer
+          state.sireOfferId = parentType === ParentType.SIRE ? parentId : null;
         }
 
         state.error = null;
@@ -50,18 +60,13 @@ const breedSlice = createSlice({
       state.kittenId = action.payload;
       state.progress = BreedProgress.BIRTH;
     },
-    sireOfferSelected: (state, action) => {
-      state.sireOfferId = action.payload;
-      state.dadId = action.payload;
-    },
-    breedReset: (state) => {
-      state.dadId = null;
-      state.mumId = null;
-      state.kittenId = null;
-      state.sireOfferId = null;
-      state.progress = BreedProgress.SELECT;
-      state.error = null;
-    },
+    // a sire offer bought from the Marketplace starts a new breeding round
+    sireOfferSelected: (state, action) => ({
+      ...initialState,
+      sireOfferId: action.payload,
+      dadId: action.payload,
+    }),
+    breedReset: () => initialState,
     breedError: (state, action) => {
       state.error = action.payload;
     },
