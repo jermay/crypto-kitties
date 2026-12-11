@@ -1,7 +1,7 @@
 /* eslint-env node, mocha */
 const { expect, } = require('chai');
 const truffleAssert = require('truffle-assertions');
-const { createKitty, setOperator, } = require('./kittyUtils');
+const { createKitty, inSequence, setOperator, } = require('./kittyUtils');
 
 const { BN, } = web3.utils;
 const KittyMarketPlace = artifacts.require('KittyMarketPlace');
@@ -491,8 +491,7 @@ contract('KittyMarketPlace', (accounts) => {
             active: true,
           },
         ];
-        // eslint-disable-next-line no-return-await
-        testOffers.forEach(async (order) => await kittyMarketPlace.test_createOffer(
+        await inSequence(testOffers, (order) => kittyMarketPlace.test_createOffer(
           order.seller,
           order.price,
           order.tokenId,

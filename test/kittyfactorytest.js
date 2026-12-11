@@ -2,6 +2,7 @@
 const { expect, } = require('chai');
 const truffleAssert = require('truffle-assertions');
 const moment = require('moment');
+const { inSequence, } = require('./kittyUtils');
 
 const { BN, } = web3.utils;
 const TestKittyFactory = artifacts.require('TestKittyFactory');
@@ -185,9 +186,7 @@ contract('KittyFactory', async (accounts) => {
           owner: contractOwner,
         },
       ];
-      testKitties.forEach(async (kitty) => {
-        await createKitty(kitty);
-      });
+      await inSequence(testKitties, createKitty);
     });
 
     it('should return all the kittyIds owned by the given address', async () => {
@@ -516,8 +515,10 @@ contract('KittyFactory', async (accounts) => {
 
       describe('cooldown index', () => {
         async function expectCooldownIndex(expIndex) {
-          [mum.kittyId, dad.kittyId].forEach(async (kittyId) => {
-            const kitty = await kittyFactory.getKitty(kittyId);
+          const kitties = await Promise.all(
+            [mum.kittyId, dad.kittyId].map((kittyId) => kittyFactory.getKitty(kittyId))
+          );
+          kitties.forEach((kitty) => {
             expect(kitty.cooldownIndex.toString(10)).to.equal(expIndex.toString());
           });
         }

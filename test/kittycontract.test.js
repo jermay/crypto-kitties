@@ -164,7 +164,7 @@ contract('KittyContract', (accounts) => {
 
     it('should NOT revert if the sender is NOT the owner but IS approved', async () => {
       const approvedAddress = accounts[3];
-      addApproval(kitty, approvedAddress);
+      await addApproval(kitty, approvedAddress);
 
       await truffleAssert.passes(
         contract.transfer(
