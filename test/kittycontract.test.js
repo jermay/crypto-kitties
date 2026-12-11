@@ -205,6 +205,64 @@ contract('KittyContract', (accounts) => {
         truffleAssert.ErrorType.REVERT
       );
     });
+
+    describe('by a sender who is NOT the owner, to a third address', () => {
+      // the tests above transfer to the sender itself, which hides a wrong "from"
+      let recipient;
+      beforeEach(() => {
+        recipient = accounts[5];
+      });
+
+      async function expectTransferFromOwner(sender) {
+        const result = await contract.transfer(recipient, kitty.kittyId, { from: sender, });
+
+        expect(await contract.ownerOf(kitty.kittyId)).to.equal(recipient, 'new owner');
+        expect((await contract.balanceOf(kittyOwner)).toString(10)).to.equal('0', 'old owner count');
+        expect((await contract.balanceOf(recipient)).toString(10)).to.equal('1', 'recipient count');
+        expect((await contract.balanceOf(sender)).toString(10)).to.equal('0', 'sender count');
+        truffleAssert.eventEmitted(
+          result,
+          'Transfer',
+          (event) => event.from === kittyOwner && event.to === recipient,
+          'Transfer event from the owner'
+        );
+      }
+
+      it('should transfer from the owner when the sender is approved', async () => {
+        const approvedAddress = accounts[3];
+        await addApproval(kitty, approvedAddress);
+
+        await expectTransferFromOwner(approvedAddress);
+      });
+
+      it('should transfer from the owner when the sender is an approved operator', async () => {
+        const operator = accounts[4];
+        await contract.setApprovalForAll(operator, true, { from: kittyOwner, });
+
+        await expectTransferFromOwner(operator);
+      });
+    });
+
+    describe('approval after a transfer', () => {
+      let approvedAddress;
+      beforeEach(async () => {
+        approvedAddress = accounts[3];
+        await addApproval(kitty, approvedAddress);
+        await contract.transfer(newOwner, kitty.kittyId, { from: kittyOwner, });
+      });
+
+      it('should clear the approved address', async () => {
+        const result = await contract.getApproved(kitty.kittyId);
+        expect(result).to.equal(zeroAddress);
+      });
+
+      it('should REVERT if the previously approved address tries to transfer', async () => {
+        await truffleAssert.reverts(
+          contract.transfer(approvedAddress, kitty.kittyId, { from: approvedAddress, }),
+          'sender not kitty owner OR approved'
+        );
+      });
+    });
   });
 
   describe('approve', () => {

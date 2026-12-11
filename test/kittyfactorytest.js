@@ -205,6 +205,16 @@ contract('KittyFactory', async (accounts) => {
 
       expect(result.length).to.equal(0);
     });
+
+    it('should return only the kitties found if the owner kitty count is too high', async () => {
+      // a stored count higher than the kitties owned (the old transfer bug could cause it)
+      // used to make kittiesOf loop past the last kitty until it ran out of gas
+      await kittyFactory.setOwnerKittyCount(contractOwner, 5);
+
+      const results = await kittyFactory.kittiesOf(contractOwner);
+
+      expect(results.map((id) => id.toString(10))).to.have.members(['1', '3']);
+    });
   });
 
   describe('Mix DNA', () => {

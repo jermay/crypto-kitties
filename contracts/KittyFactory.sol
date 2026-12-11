@@ -55,12 +55,20 @@ contract KittyFactory is KittyContract, KittyAdmin {
         uint256[] memory ids = new uint256[](ownerCount);
         uint256 i = 1;
         uint256 count = 0;
-        while (count < ownerCount || i < kitties.length) {
+        while (count < ownerCount && i < kitties.length) {
             if (kittyToOwner[i] == _owner) {
                 ids[count] = i;
                 count = count.add(1);
             }
             i = i.add(1);
+        }
+
+        // the stored count can be higher than the kitties found (the old transfer
+        // bug could cause it): shrink the array so it has no trailing zero ids
+        if (count < ownerCount) {
+            assembly {
+                mstore(ids, count)
+            }
         }
 
         return ids;
