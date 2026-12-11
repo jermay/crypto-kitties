@@ -36,7 +36,7 @@ The DNA structure is a 16 digit number with the following breakdown. The Kitten 
 |02-03 | Accent Color | 10-99 |
 |04-05 | Eye Color | 10-99 |
 |06-07 | Ear Color | 10-99 |
-| 08 | Eye Shape | 0-7 |
+| 08 | Eye Shape | 1-7 |
 | 09 | Pattern | 0-3 |
 | 10-11 | Pattern Color|  10-99 |
 | 12-13 | Pattern Accent Color | 10-99 |

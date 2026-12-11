@@ -22,12 +22,17 @@ export default class ColorCattribute extends Cattribute {
     });
   }
 
+  // the colorObj entry for this value, falling back to the in-range equivalent
+  get colorEntry() {
+    return colorObj[this.value] || colorObj[this.normalize(this.value)];
+  }
+
   // returns the hex color value
   getCssColor() {
-    return colorObj[this.value].color;
+    return this.colorEntry.color;
   }
 
   get valueName() {
-    return colorObj[this.value].name;
+    return this.colorEntry.name;
   }
 }

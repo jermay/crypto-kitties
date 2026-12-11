@@ -86,12 +86,17 @@ export default class KittyDNA {
       return;
     }
 
-    // slice off each cattribute from the DNA
+    // DNA is stored on-chain as a uint, so a gene starting with 0 (e.g. body colour 07)
+    // loses its leading zeros. Pad back to full length so the slices line up.
+    const totalDigits = this.cattributes.reduce((sum, c) => sum + c.digits, 0);
+    const dnaStr = String(_dna).padStart(totalDigits, '0');
+
+    // slice off each cattribute from the DNA, mapping out-of-range genes into range
     let i = 0;
     this.cattributes.forEach((cattribute) => {
-      const value = _dna.substr(i, cattribute.digits);
+      const value = dnaStr.slice(i, i + cattribute.digits);
       // eslint-disable-next-line no-param-reassign
-      cattribute.value = +value;
+      cattribute.value = cattribute.normalize(value);
       i += cattribute.digits;
     });
   }
