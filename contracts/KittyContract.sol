@@ -186,7 +186,8 @@ contract KittyContract is IERC721 {
     {
         require(_to != address(this), "to contract address");
 
-        _transfer(msg.sender, _to, _tokenId);
+        // the sender may be an approved address or operator, not the owner
+        _transfer(_ownerOf(_tokenId), _to, _tokenId);
     }
 
     function _transfer(
@@ -196,6 +197,9 @@ contract KittyContract is IERC721 {
     ) internal {
         // assign new owner
         kittyToOwner[_tokenId] = _to;
+
+        // the approved address must not carry over to the new owner (ERC-721)
+        delete kittyToApproved[_tokenId];
 
         //update token counts
         ownerKittyCount[_to] = ownerKittyCount[_to].add(1);
