@@ -25,6 +25,21 @@ export default class Cattribute {
     this.type = props.type || 'cattribute';
   }
 
+  // Maps an out-of-range gene into [minValue, maxValue] with modulo, the way the contract
+  // should have when it picked random genes. In-range values are returned unchanged.
+  // Some kitties bred by the old contract have out-of-range genes (e.g. eye shape 0 or 9).
+  normalize(value) {
+    const num = Number(value);
+    if (!Number.isInteger(num) || num < 0) {
+      return this.defaultValue;
+    }
+    if (num >= this.minValue && num <= this.maxValue) {
+      return num;
+    }
+    const range = this.maxValue - this.minValue + 1;
+    return this.minValue + (num % range);
+  }
+
   get strValue() {
     return String(this.value).padStart(this.digits, '0');
   }
