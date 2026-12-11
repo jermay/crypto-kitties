@@ -198,6 +198,11 @@ contract KittyFactory is KittyContract, KittyAdmin {
             uint256 randomValues
         ) = _getSeedValues(_seed);
         uint256[10] memory geneSizes = [uint256(2), 2, 2, 2, 1, 1, 2, 2, 1, 1];
+        // valid range of each gene (matches the front end's src/components/js/dna.js):
+        // 4 colours 10-99, eye shape 1-7, pattern 0-3, 2 pattern colours 10-99,
+        // animation 0-4, mysterious 0-7
+        uint256[10] memory geneMins = [uint256(10), 10, 10, 10, 1, 0, 10, 10, 0, 0];
+        uint256[10] memory geneMaxs = [uint256(99), 99, 99, 99, 7, 3, 99, 99, 4, 7];
         uint256[10] memory geneArray;
         uint256 mask = 1;
         uint256 i;
@@ -219,7 +224,12 @@ contract KittyFactory is KittyContract, KittyAdmin {
             dadDna:       99 88 77 66 0 4 33 22 1 5
                               M     M D M  D  M                         
             
-            childDna:     62 22 47 44 0 6 33 88 2 8
+            mixed:        62 22 47 44 0 6 33 88 2 8
+            childDna:     62 22 47 44 1 2 33 88 2 0
+                                      ^ ^         ^
+            out-of-range genes are mapped into range with _geneInRange:
+            eyeShape 0 -> 1 + 0 % 7 = 1, pattern 6 -> 0 + 6 % 4 = 2,
+            mysterious 8 -> 0 + 8 % 8 = 0
 
             mask:
             00000001 = 1
@@ -239,6 +249,13 @@ contract KittyFactory is KittyContract, KittyAdmin {
                 // use gene from Dad
                 geneArray[i - 1] = uint16(_dadDna % dnaMod);
             }
+            // keep the gene in its valid range: random values can be anything
+            // up to dnaMod, and older kitties may carry out-of-range genes
+            geneArray[i - 1] = _geneInRange(
+                geneArray[i - 1],
+                geneMins[i - 1],
+                geneMaxs[i - 1]
+            );
 
             // slice off the last gene to expose the next gene
             _mumDna = _mumDna / dnaMod;
@@ -264,6 +281,19 @@ contract KittyFactory is KittyContract, KittyAdmin {
         }
 
         return newGenes;
+    }
+
+    /// @dev returns _gene unchanged if it is within [_min, _max],
+    /// otherwise maps it into the range with modulo (same as the front end display)
+    function _geneInRange(uint256 _gene, uint256 _min, uint256 _max)
+        internal
+        pure
+        returns (uint256)
+    {
+        if (_gene >= _min && _gene <= _max) {
+            return _gene;
+        }
+        return _min + (_gene % (_max - _min + 1));
     }
 
     function _getSeedValues(uint256 _masterSeed)

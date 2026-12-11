@@ -225,14 +225,63 @@ contract('KittyFactory', async (accounts) => {
       // randomSeed:    8  3  8  2 3 5  4  3 9 8
       // randomValues: 62 77 47 79 1 3 48 49 2 8
       //                *     *              * *
-
-      expDna = new BN('6222474406338828');
+      // mixed:        62 22 47 44 0 6 33 88 2 8
+      // out-of-range genes are mapped into range (min + value % range):
+      // eyeShape 0 -> 1, pattern 6 -> 2, mysterious 8 -> 0
+      expDna = new BN('6222474412338820');
     });
 
     it('should mix the DNA according to the mask and seed', async () => {
       const result = await kittyFactory.mixDna(dadDna, mumDna, masterSeed);
 
       expect(result.toString(10)).to.equal(expDna.toString(10));
+    });
+
+    // [digits, min, max] per gene, in DNA order (see src/components/js/dna.js)
+    const geneRanges = [
+      [2, 10, 99], [2, 10, 99], [2, 10, 99], [2, 10, 99], // body, accent, eye, ear colour
+      [1, 1, 7], // eye shape
+      [1, 0, 3], // pattern
+      [2, 10, 99], [2, 10, 99], // pattern colour, pattern accent colour
+      [1, 0, 4], // animation
+      [1, 0, 7], // mysterious
+    ];
+
+    function expectValidDna(dna, context) {
+      const dnaStr = dna.toString(10);
+      expect(dnaStr, `${context}: DNA ${dnaStr} length`).to.have.lengthOf(16);
+      let pos = 0;
+      geneRanges.forEach(([digits, min, max], index) => {
+        const gene = Number(dnaStr.slice(pos, pos + digits));
+        expect(gene, `${context}: DNA ${dnaStr} gene ${index}`).to.be.within(min, max);
+        pos += digits;
+      });
+    }
+
+    it('should keep every gene in its valid range for many seeds', async () => {
+      // valid parents, so only the random genes can go out of range
+      const validMum = '1013934272421341';
+      const validDad = '9988776643332243';
+      const seeds = Array.from({ length: 150, }, (_, i) => 1600000000 + i * 7919);
+
+      const results = await Promise.all(
+        seeds.map((seed) => kittyFactory.mixDna(validDad, validMum, seed))
+      );
+
+      results.forEach((dna, i) => expectValidDna(dna, `seed ${seeds[i]}`));
+    });
+
+    it('should map out-of-range parent genes into range', async () => {
+      // parents with the worst-case genes: 00 colours (DNA loses its leading zeros) and 9s
+      const badMum = '0000000099000099'; // stored as 99000099
+      const badDad = '9999999999999999';
+      const seeds = Array.from({ length: 50, }, (_, i) => 1600000000 + i * 104729);
+
+      const results = await Promise.all(
+        seeds.map((seed) => kittyFactory.mixDna(badDad, badMum, seed))
+      );
+
+      results.forEach((dna, i) => expectValidDna(dna, `seed ${seeds[i]}`));
     });
   });
 
