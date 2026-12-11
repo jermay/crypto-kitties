@@ -16,6 +16,7 @@ Open as of 2026-12-11:
 | #101 | Dev tooling: faster `deploy:local` / `seed:local` with interval mining | enhancement |
 | #102 | Replace Truffle + Ganache (both sunset) | enhancement, dependencies |
 | #103 | Dependencies: remaining `npm audit` findings (ESLint 7) | dependencies |
+| #105 | Front end: Playwright smoke tests for breed, sire and marketplace flows | enhancement |
 
 ## Ideas (not ready for an issue yet)
 _None right now._ Add rough ideas here; open an issue once one is clear enough to work on.

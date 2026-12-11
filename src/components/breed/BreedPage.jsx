@@ -43,6 +43,9 @@ export default function BreedPage() {
   const kittyList = useSelector((state) => selectKittyIdsByOwner(state, wallet.account));
   const sireList = useSelector((state) => selectSireOfferIdsForBreeding(state, wallet.account));
 
+  // start fresh next time: don't come back to an old selection or success view
+  useEffect(() => () => dispatch(breedReset()), [dispatch]);
+
   const [list, setList] = useState(kittyList);
   const [listType, setListType] = useState(BreedListType.user);
 
