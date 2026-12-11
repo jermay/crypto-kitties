@@ -21,4 +21,14 @@ exports.getEventFromResult = (result, eventName) => {
   return event.args;
 };
 
+/**
+ * Calls the async fn for each item one after another, waiting for each to finish.
+ * Use this instead of items.forEach(async ...), which doesn't wait at all,
+ * so a beforeEach can return before its transactions are mined.
+ */
+exports.inSequence = (items, fn) => items.reduce(
+  (previous, item) => previous.then(() => fn(item)),
+  Promise.resolve()
+);
+
 exports.zeroAddress = '0x0000000000000000000000000000000000000000';

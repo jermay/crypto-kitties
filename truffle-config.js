@@ -16,7 +16,8 @@ exports.networks = {
 };
 
 exports.mocha = {
-  // timeout: 100000
+  // fail a stuck test or hook after 20 s instead of mocha/Truffle's 5 minutes
+  timeout: 20000,
 };
 
 exports.compilers = {

@@ -1,7 +1,7 @@
 /* eslint-env node, mocha */
 const { expect, } = require('chai');
 const truffleAssert = require('truffle-assertions');
-const { zeroAddress, } = require('./kittyUtils');
+const { inSequence, zeroAddress, } = require('./kittyUtils');
 
 const KittyAdmin = artifacts.require('KittyAdmin');
 const KittyAdminTest = artifacts.require('KittyAdminTest');
@@ -127,7 +127,7 @@ contract('KittyAdmin', (accounts) => {
     it('should REVERT if the sender is not the owner', async () => {
       await truffleAssert.reverts(
         contractInstance.removeKittyCreator(testCreator, { from: accounts[2], }),
-        'not owner'
+        'only owner'
       );
     });
   });
@@ -141,9 +141,7 @@ contract('KittyAdmin', (accounts) => {
         accounts[7], // will be removed
         accounts[5],
       ];
-      testCreators.forEach(async (creator) => {
-        await contractInstance.addKittyCreator(creator);
-      });
+      await inSequence(testCreators, (creator) => contractInstance.addKittyCreator(creator));
       await contractInstance.removeKittyCreator(testCreators[1]);
     });
 
