@@ -7,8 +7,7 @@ export default defineConfig({
     port: 3000,
   },
   build: {
-    // NOT `build/`: Truffle writes the contract artifacts to build/contracts,
-    // and the front-end build empties its output directory.
+    // `dist/`, not Vite's default `build/`, which held the old Truffle contract artifacts.
     outDir: 'dist',
   },
 });
