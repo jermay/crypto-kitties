@@ -5,16 +5,16 @@ Original project, check them out!<br>
 https://www.cryptokitties.co/
 
 ### Contracts
-The app runs against a local Ganache chain. (It was originally deployed to the Ropsten test net,
+The app runs against a local Anvil chain. (It was originally deployed to the Ropsten test net,
 which was shut down in 2022, so that deployment and the hosted site are retired.)
 
 ### Tech Stack
 
-Contracts: solidity, truffle, ganache
+Contracts: solidity, foundry (forge, anvil)
 
 Front End: vite, react, viem, redux, html, CSS, javascript, react-bootstrap, styled-components, redux-sagas
 
-Testing: mocha, chai, truffle-assertions
+Testing: forge tests (Solidity)
 
 ### Usage
 
@@ -22,7 +22,7 @@ Testing: mocha, chai, truffle-assertions
 
 2. Set up and run the project locally (see [Running the project locally](#running-the-project-locally) below).
 
-3. Make sure your wallet is on the Ganache network. Press the "Connect" button. This will connect the wallet to the app so it can query the blockchain for your kitties.
+3. Make sure your wallet is on the local network (chain ID 1337). Press the "Connect" button. This will connect the wallet to the app so it can query the blockchain for your kitties.
 
 4. Head over to the Marketplace to get some kitties! Once you have 2 kitties you can breed them and have kittens.
 
@@ -68,17 +68,23 @@ https://guide.cryptokitties.co/guide/cat-features/cooldown-speed
 
 ## Running the project locally
 
-1. Have a current Node.js LTS installed
-2. Install the Truffle suite globally via `npm install -g truffle`
-3. `npm install` to install the project dependencies
-4. Run a local ETH blockchain with the Ganache <a href="https://archive.trufflesuite.com/ganache/" target="_blank">graphical interface</a> on port `7545` (the `ganache` network in `truffle-config.js`). Create a new workspace and link the truffle config file `/truffle-config.js` to it.
-5. Deploy the contracts: `npm run deploy:local`
+1. Have a current Node.js LTS and Git installed (on Windows, Git for Windows: the Foundry install needs its `sh`).
+2. Clone with the submodules (`git clone --recurse-submodules`), or run `git submodule update --init` in an existing clone. The contract tests need `lib/forge-std`.
+3. `npm install` to install the project dependencies.
+4. `npm run foundry:install` installs <a href="https://getfoundry.sh/" target="_blank">Foundry</a> (forge, cast, anvil) into `.foundry/` in the project. Nothing is installed globally; run the tools through npm: `npm run forge -- <args>`, `npm run cast -- <args>`.
+5. Start the local chain in its own terminal: `npm run chain:local`
 
-   This runs `truffle migrate --reset --network ganache`, then writes the deployed `KittyFactory` and `KittyMarketPlace` addresses to `public/contract-addresses.json` (keyed by chain ID, `0x539` for Ganache), where the app loads them from. The file is not committed, so run this again whenever you redeploy or switch Ganache workspaces.
-   To use the Truffle console against Ganache: `truffle console --network ganache`.
-6. Optional: seed some test data with `npm run seed:local`. This creates gen 0 kitties as the first Ganache account, puts some up for sale and for siring on the marketplace, and gives two kitties to the second account.
-7. In MetaMask, add a network for `http://127.0.0.1:7545` with chain ID `1337`, and import Ganache accounts using their private keys (key icon in the Ganache app). The first account deployed the contracts. It is the contract owner and the only kitty creator, so it sees the Factory and Admin pages.
-8. Run the app with `npm start` (Vite dev server) and open a browser to `http://localhost:3000`. `npm run build` builds the front end into `dist/`.
+   This runs Anvil on `127.0.0.1:7545` with chain ID `1337`, mining a block every 5 seconds. The chain is saved to `.anvil/` and picks up where it left off next time; `npm run chain:local -- --fresh` starts a new, empty chain. Anvil prints its test accounts and their private keys when it starts.
+6. Deploy the contracts: `npm run deploy:local`
+
+   This deploys `KittyFactory` and `KittyMarketPlace` as the first Anvil account, then writes their addresses to `public/contract-addresses.json` (keyed by chain ID, `0x539`), where the app loads them from. The file is not committed, so run this again after starting a fresh chain.
+7. Optional: seed some test data with `npm run seed:local`. This creates gen 0 kitties as the first account, puts some up for sale and for siring on the marketplace, and gives two kitties to the second account.
+8. In MetaMask, add a network for `http://127.0.0.1:7545` with chain ID `1337`, and import Anvil accounts using the private keys Anvil printed. The first account deployed the contracts. It is the contract owner and the only kitty creator, so it sees the Factory and Admin pages. After a fresh chain, clear the account's activity in the wallet (MetaMask: Settings > Advanced > Clear activity tab data) so its nonce starts again at 0.
+9. Run the app with `npm start` (Vite dev server) and open a browser to `http://localhost:3000`. `npm run build` builds the front end into `dist/`.
+
+### Contract tests
+
+`npm test` runs the forge tests in `test/*.t.sol` (`npm run forge -- test -vvv` for traces on failures). The contracts are Solidity 0.5, the tests 0.8: they deploy the contracts from their build artifacts and call them through the interfaces in `test/interfaces/`.
 
 #### Bootcamp project template
 https://github.com/Ivan-on-Tech-Academy/academy-kitties-template/tree/master

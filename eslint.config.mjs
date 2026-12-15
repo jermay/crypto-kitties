@@ -8,15 +8,13 @@ import react from 'eslint-plugin-react';
 import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
 
-const truffleGlobals = {
-  artifacts: 'readonly',
-  contract: 'readonly',
-  web3: 'readonly',
-};
-
 export default [
   {
-    ignores: ['node_modules/', 'build/', 'dist/', 'public/'],
+    ignores: [
+      'node_modules/', 'build/', 'dist/', 'public/',
+      // Foundry: toolchain, dependencies and build output
+      '.foundry/', 'lib/', 'out/', 'cache/', 'broadcast/',
+    ],
   },
 
   js.configs.recommended,
@@ -71,7 +69,7 @@ export default [
       'import/first': 'error',
       'import/newline-after-import': 'error',
       'import/no-extraneous-dependencies': ['error', {
-        devDependencies: ['test/**', 'scripts/**', 'migrations/**', '*.config.{js,mjs}'],
+        devDependencies: ['scripts/**', '*.config.{js,mjs}'],
       }],
 
       // Formatting (the airbnb style the code is written in).
@@ -202,7 +200,7 @@ export default [
     },
   },
 
-  // Contract ABIs are pasted JSON from the Truffle build.
+  // Contract ABIs are pasted JSON from the contract build output (out/).
   {
     files: ['src/components/js/*abi.js'],
     rules: {
@@ -211,21 +209,11 @@ export default [
     },
   },
 
-  // Contract tests: Node + mocha + truffle (CommonJS).
+  // Node ES module scripts.
   {
-    files: ['test/**/*.js'],
+    files: ['scripts/**/*.mjs'],
     languageOptions: {
-      sourceType: 'commonjs',
-      globals: { ...globals.node, ...globals.mocha, ...truffleGlobals, },
-    },
-  },
-
-  // Truffle scripts and migrations: Node + truffle (CommonJS).
-  {
-    files: ['scripts/**/*.js', 'migrations/**/*.js', 'truffle-config.js'],
-    languageOptions: {
-      sourceType: 'commonjs',
-      globals: { ...globals.node, ...truffleGlobals, },
+      globals: globals.node,
     },
   },
 

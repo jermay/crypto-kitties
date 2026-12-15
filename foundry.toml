@@ -1,0 +1,24 @@
+# Foundry config (#102). Contracts stay in contracts/ (Solidity 0.5); the tests in test/ and the
+# deploy/seed scripts in scripts/ are 0.8 (forge-std needs >=0.6.2) and talk to the 0.5 contracts
+# through the interfaces in test/interfaces/. Forge picks a compiler per file.
+# Run the tools via npm: `npm run forge -- build`, `npm run forge -- test`.
+[profile.default]
+src = "contracts"
+test = "test"
+script = "scripts"
+out = "out"
+libs = ["lib"]
+optimizer = false
+# Only *.t.sol files hold tests. The 0.5 helper contracts in contracts/test/ have functions
+# named test_... (e.g. test_setKittyCooldownEnd) that forge would otherwise run as tests.
+match_path = "test/**/*.t.sol"
+
+# The contracts were built and tested with solc 0.5.12 under Truffle: keep that version
+# rather than letting `^0.5.12` resolve to the newest 0.5.x.
+compilation_restrictions = [
+  { paths = "contracts/**", version = "=0.5.12" },
+]
+
+[lint]
+# Solar (forge lint) only supports Solidity >=0.8; the 0.5 contracts would only produce a warning.
+lint_on_build = false

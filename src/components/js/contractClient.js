@@ -56,8 +56,8 @@ function toArgs(inputs, args) {
 
 /**
  * Finds a revert reason that viem did not decode itself.
- * Ganache reports reverts with RPC error code -32000, which viem does not
- * treat as a revert (it expects 3 or -32603), so the reason stays buried in
+ * Some nodes (Ganache did) report reverts with RPC error code -32000, which viem
+ * does not treat as a revert (it expects 3 or -32603), so the reason stays buried in
  * the error chain: either as `Error(string)` data or in the node's message,
  * e.g. "VM Exception while processing transaction: revert offer not active".
  * @param {BaseError} err viem error

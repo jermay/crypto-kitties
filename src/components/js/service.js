@@ -5,8 +5,8 @@ import WalletService from './walletService';
 
 /**
  * Contract addresses per chainId, e.g. { "0x539": { kitty, market } }.
- * Written by `npm run deploy:local` (scripts/export-addresses.js) and
- * served from /public. Not committed: every Ganache workspace has its own addresses.
+ * Written by `npm run deploy:local` (scripts/deploy-local.mjs) and
+ * served from /public. Not committed: every local chain has its own addresses.
  */
 const CONTRACT_ADDRESSES_URL = `${import.meta.env.BASE_URL}contract-addresses.json`;
 
@@ -27,7 +27,7 @@ export default class Service {
     }
 
     const transport = custom(window.ethereum);
-    // poll every second for events and receipts: local Ganache mines instantly
+    // poll every second for events and receipts (the local chain mines a block every 5 s)
     this.publicClient = createPublicClient({ transport, pollingInterval: 1000, });
     this.walletClient = createWalletClient({ transport, });
 

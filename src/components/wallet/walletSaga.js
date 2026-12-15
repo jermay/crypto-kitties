@@ -50,7 +50,7 @@ function* watchForKittyCreatorchange() {
  * Calls Service to initialize the contract instances
  * for the given network. Dispatches a 'wallet/contractInit/error' action
  * if chainId is not a supported network
- * @param {string} chainId the network chain ID (i.e. '0x539' for Ganache)
+ * @param {string} chainId the network chain ID (i.e. '0x539' for the local chain)
  */
 function* initContracts(chainId) {
   try {
@@ -100,7 +100,7 @@ function* onAccountOrNetworkChange() {
 /**
  * Refreshes the contract instances.
  * Called when the connected network changes.
- * @param {string} chainId network chain ID (i.e. '0x539' for Ganache)
+ * @param {string} chainId network chain ID (i.e. '0x539' for the local chain)
  */
 function* onNetworkChange(chainId) {
   const isConnected = yield select(selectIsWalletConnected);
@@ -237,7 +237,7 @@ function* watchForAccountChange() {
 
 /**
  * Creates a ReduxSaga channel to listen for
- * changes to the connected wallet network (i.e. Ganache)
+ * changes to the connected wallet network (i.e. the local chain)
  */
 function createNetworkChangedChannel() {
   return eventChannel((emitter) => {

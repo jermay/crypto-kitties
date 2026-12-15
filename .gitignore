@@ -29,3 +29,13 @@ npm-debug.log*
 
 # local contract deployment addresses (npm run deploy:local)
 /public/contract-addresses.json
+
+# Foundry toolchain, installed per project by npm run foundry:install
+/.foundry
+
+# Foundry
+/out
+/cache
+/broadcast
+# local Anvil chain state (npm run chain:local)
+/.anvil

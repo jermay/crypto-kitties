@@ -2,18 +2,20 @@
   "name": "crypto-kitties",
   "version": "0.0.1",
   "description": "crypto-kitties clone for fun",
-  "main": "truffle-config.js",
-  "directories": {
-    "test": "test"
-  },
   "scripts": {
-    "deploy:local": "truffle migrate --reset --network ganache && truffle exec scripts/export-addresses.js --network ganache",
-    "seed:local": "truffle exec scripts/seed.js --network ganache",
+    "chain:local": "node scripts/chain-local.mjs",
+    "deploy:local": "node scripts/deploy-local.mjs",
+    "seed:local": "node scripts/seed-local.mjs",
+    "test": "node scripts/foundry.mjs forge test",
     "start": "vite",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "lint": "eslint src/ test/ scripts/ migrations/ *.config.mjs truffle-config.js"
+    "lint": "eslint src/ scripts/ *.config.mjs",
+    "foundry:install": "node scripts/install-foundry.mjs",
+    "forge": "node scripts/foundry.mjs forge",
+    "cast": "node scripts/foundry.mjs cast",
+    "anvil": "node scripts/foundry.mjs anvil"
   },
   "repository": {
     "type": "git",
@@ -43,14 +45,12 @@
     "@eslint/js": "^10.0.1",
     "@stylistic/eslint-plugin": "^6.1.0",
     "@vitejs/plugin-react": "^6.3.1",
-    "chai": "^4.5.0",
     "eslint": "^10.17.0",
     "eslint-plugin-import": "^2.32.0",
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.0",
-    "truffle-assertions": "^0.9.2",
     "vite": "^8.4.2"
   },
   "overrides": {
