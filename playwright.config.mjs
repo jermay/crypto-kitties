@@ -14,6 +14,8 @@ export default defineConfig({
   timeout: 60_000,
   use: {
     baseURL: APP_URL,
+    // a click on a missing button fails after 10 s instead of waiting out the test timeout
+    actionTimeout: 10_000,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },

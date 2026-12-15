@@ -45,7 +45,7 @@ test('sells an own kitty after approving the marketplace, then cancels the offer
   expect(await chain.kitty('isApprovedForAll', [ACCOUNTS.buyer, contracts.market])).toBe(true);
 
   await kitty.getByRole('spinbutton').fill('0.3');
-  await kitty.getByRole('button', { name: /^Sell\s*Kitty$/, }).click();
+  await kitty.getByRole('button', { name: 'Sell Kitty', exact: true, }).click();
   await expect(kitty).toContainText('Selling For: 0.3 ETH');
   const [seller, price, , , isSireOffer, active] = await chain.market('getOffer', [6n]);
   expect([seller.toLowerCase(), price, isSireOffer, active])
