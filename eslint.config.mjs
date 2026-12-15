@@ -14,6 +14,8 @@ export default [
       'node_modules/', 'build/', 'dist/', 'public/',
       // Foundry: toolchain, dependencies and build output
       '.foundry/', 'lib/', 'out/', 'cache/', 'broadcast/',
+      // Playwright: browsers, results and reports
+      '.playwright/', 'test-results/', 'playwright-report/', 'e2e/.out/',
     ],
   },
 
@@ -69,7 +71,7 @@ export default [
       'import/first': 'error',
       'import/newline-after-import': 'error',
       'import/no-extraneous-dependencies': ['error', {
-        devDependencies: ['scripts/**', '*.config.{js,mjs}'],
+        devDependencies: ['scripts/**', 'e2e/**', '*.config.{js,mjs}'],
       }],
 
       // Formatting (the airbnb style the code is written in).
@@ -211,7 +213,7 @@ export default [
 
   // Node ES module scripts.
   {
-    files: ['scripts/**/*.mjs'],
+    files: ['scripts/**/*.mjs', 'e2e/**/*.mjs'],
     languageOptions: {
       globals: globals.node,
     },

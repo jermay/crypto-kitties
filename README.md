@@ -14,7 +14,7 @@ Contracts: solidity, foundry (forge, anvil)
 
 Front End: vite, react, viem, redux, html, CSS, javascript, react-bootstrap, styled-components, redux-sagas
 
-Testing: forge tests (Solidity)
+Testing: forge tests (Solidity), Playwright (front-end smoke tests)
 
 ### Usage
 
@@ -85,6 +85,22 @@ https://guide.cryptokitties.co/guide/cat-features/cooldown-speed
 ### Contract tests
 
 `npm test` runs the forge tests in `test/*.t.sol` (`npm run forge -- test -vvv` for traces on failures). The contracts are Solidity 0.5, the tests 0.8: they deploy the contracts from their build artifacts and call them through the interfaces in `test/interfaces/`.
+
+### Front-end tests
+
+Playwright smoke tests in `e2e/` click through the app in a headless Chromium: connect, My Kitties, breeding (including the cooldown), buying a sire offer, and buying and selling on the Marketplace.
+
+1. Once: `npm run e2e:install` downloads Chromium into `.playwright/` in the project (about 1 GB; nothing is installed globally). Foundry must be installed too (`npm run foundry:install`).
+2. `npm run e2e` runs the tests headless. `npm run e2e:ui` opens Playwright's UI to run them one by one and watch them in the browser. After a failure, `playwright-report/` has the report, with a screenshot and a trace for each failed test.
+
+The tests don't need your dev chain, dev server or wallet, and don't change them:
+
+- They start their own Anvil on port `8546` (automine: each transaction is mined right away), deploy and seed it with the same scripts as above, and stop it afterwards. Their contract addresses go to `e2e/.out/`, not `public/`.
+- Playwright starts its own Vite dev server on port `3100`, also while `npm start` is running.
+- Instead of MetaMask, each page gets a small injected `window.ethereum` that forwards requests to the test Anvil. Anvil's test accounts are unlocked, so it sends transactions without keys.
+- Each test starts from the freshly seeded chain (snapshot before, revert after), and the page's clock starts at chain time so cooldowns show correctly.
+
+Set `E2E_RPC_PORT` or `E2E_APP_PORT` if those ports are taken.
 
 #### Bootcamp project template
 https://github.com/Ivan-on-Tech-Academy/academy-kitties-template/tree/master

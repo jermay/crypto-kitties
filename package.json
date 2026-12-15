@@ -11,11 +11,14 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "lint": "eslint src/ scripts/ *.config.mjs",
+    "lint": "eslint src/ scripts/ e2e/ *.config.mjs",
     "foundry:install": "node scripts/install-foundry.mjs",
     "forge": "node scripts/foundry.mjs forge",
     "cast": "node scripts/foundry.mjs cast",
-    "anvil": "node scripts/foundry.mjs anvil"
+    "anvil": "node scripts/foundry.mjs anvil",
+    "e2e:install": "node scripts/playwright.mjs install chromium",
+    "e2e": "node scripts/playwright.mjs test",
+    "e2e:ui": "node scripts/playwright.mjs test --ui"
   },
   "repository": {
     "type": "git",
@@ -43,6 +46,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.0",
     "@stylistic/eslint-plugin": "^6.1.0",
     "@vitejs/plugin-react": "^6.3.1",
     "eslint": "^10.17.0",
