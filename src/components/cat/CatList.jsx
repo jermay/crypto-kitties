@@ -22,7 +22,7 @@ export default function CatList() {
   const catBoxes = kitties.map((kitty) => {
     const model = new CatModel(kitty);
     return (
-      <MediumCatContainer key={kitty.kittyId}>
+      <MediumCatContainer key={kitty.kittyId} data-testid={`kitty-${kitty.kittyId}`}>
         <CatBox model={model} />
         <CatActions kittyId={kitty.kittyId} isBuyMode={false} />
       </MediumCatContainer>

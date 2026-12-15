@@ -14,7 +14,7 @@ export default function Offer({ tokenId, }) {
   const model = new CatModel(kitty);
 
   return (
-    <MediumCatContainer>
+    <MediumCatContainer data-testid={`offer-${tokenId}`}>
       <CatActions
         kittyId={tokenId}
         isBuyMode

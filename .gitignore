@@ -39,3 +39,9 @@ npm-debug.log*
 /broadcast
 # local Anvil chain state (npm run chain:local)
 /.anvil
+
+# Playwright: browsers (npm run e2e:install), results and reports
+/.playwright
+/test-results
+/playwright-report
+/e2e/.out

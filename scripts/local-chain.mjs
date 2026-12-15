@@ -4,6 +4,10 @@
  * Anvil runs with a block every 5 s (`npm run chain:local`) so "ready to breed" follows chain
  * time. Each transaction would wait for the next block, so `withAutomine` mines every
  * transaction straight away while a script runs, then goes back to 5 s blocks, also on failure.
+ * A chain that already automines (the e2e test chain) is left as it is.
+ *
+ * Env: LOCAL_RPC_URL (default http://127.0.0.1:7545); CONTRACT_ADDRESSES_FILE (default
+ * public/contract-addresses.json), the file deploy:local writes and seed:local reads.
  */
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
@@ -13,6 +17,9 @@ export const RPC_URL = process.env.LOCAL_RPC_URL || 'http://127.0.0.1:7545';
 export const CHAIN_ID = 1337;
 export const BLOCK_TIME = 5;
 export const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+export const ADDRESSES_FILE = process.env.CONTRACT_ADDRESSES_FILE
+  ? path.resolve(process.env.CONTRACT_ADDRESSES_FILE)
+  : path.join(repoRoot, 'public', 'contract-addresses.json');
 
 export async function rpc(method, params = []) {
   let response;
@@ -48,6 +55,8 @@ export async function localAccounts() {
 }
 
 export async function withAutomine(fn) {
+  if (await rpc('anvil_getAutomine')) return fn();
+
   await rpc('evm_setAutomine', [true]);
   try {
     return await fn();

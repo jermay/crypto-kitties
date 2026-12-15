@@ -5,13 +5,10 @@
  * Usage: npm run seed:local (after npm run deploy:local)
  */
 import { readFileSync } from 'node:fs';
-import path from 'node:path';
 
 import {
-  CHAIN_ID, forgeScript, localAccounts, repoRoot, rpc, withAutomine,
+  ADDRESSES_FILE, CHAIN_ID, forgeScript, localAccounts, rpc, withAutomine,
 } from './local-chain.mjs';
-
-const ADDRESSES_FILE = path.join(repoRoot, 'public', 'contract-addresses.json');
 
 function deployedAddresses() {
   const chainId = `0x${CHAIN_ID.toString(16)}`;

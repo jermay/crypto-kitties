@@ -1,8 +1,8 @@
 /* eslint-disable no-console */
 /**
  * Deploys the contracts to the local Anvil chain as its first account (the contract owner)
- * and writes their addresses to public/contract-addresses.json, keyed by hex chainId, for the
- * front end to load. Other chainIds already in the file are kept.
+ * and writes their addresses to public/contract-addresses.json (or CONTRACT_ADDRESSES_FILE), keyed
+ * by hex chainId, for the front end to load. Other chainIds already in the file are kept.
  *
  * Usage: npm run deploy:local (with `npm run chain:local` running)
  */
@@ -10,10 +10,9 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 import {
-  CHAIN_ID, forgeScript, localAccounts, repoRoot, withAutomine,
+  ADDRESSES_FILE, CHAIN_ID, forgeScript, localAccounts, repoRoot, withAutomine,
 } from './local-chain.mjs';
 
-const OUTPUT_FILE = path.join(repoRoot, 'public', 'contract-addresses.json');
 const BROADCAST_FILE = path.join(repoRoot, 'broadcast', 'Deploy.s.sol', String(CHAIN_ID), 'run-latest.json');
 
 function readJson(file, fallback) {
@@ -41,11 +40,11 @@ async function main() {
 
   const { kitty, market, } = deployedAddresses();
   const chainId = `0x${CHAIN_ID.toString(16)}`;
-  const addresses = readJson(OUTPUT_FILE, {});
+  const addresses = readJson(ADDRESSES_FILE, {});
   addresses[chainId] = { kitty, market, };
-  writeFileSync(OUTPUT_FILE, `${JSON.stringify(addresses, null, 2)}\n`);
+  writeFileSync(ADDRESSES_FILE, `${JSON.stringify(addresses, null, 2)}\n`);
 
-  console.log(`Wrote contract addresses for chainId ${chainId} to ${OUTPUT_FILE}`);
+  console.log(`Wrote contract addresses for chainId ${chainId} to ${ADDRESSES_FILE}`);
   console.log(`  kitty (KittyFactory):      ${kitty}`);
   console.log(`  market (KittyMarketPlace): ${market}`);
 }
