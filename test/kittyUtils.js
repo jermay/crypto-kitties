@@ -1,4 +1,3 @@
-/* eslint-env node, mocha */
 exports.createKitty = (contract, kitty) => contract.createKitty(
   kitty.mumId,
   kitty.dadId,

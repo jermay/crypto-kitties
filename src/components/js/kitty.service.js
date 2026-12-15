@@ -29,7 +29,7 @@ export default class KittyService extends EventEmitter {
     this.contract = null;
     await this.createContractInstance(contractAddress);
     this.subscribeToEvents();
-  }
+  };
 
   createContractInstance = async () => {
     if (!this.contractAddress) {
@@ -46,7 +46,7 @@ export default class KittyService extends EventEmitter {
     });
 
     return this.contractPromise;
-  }
+  };
 
   async getContract() {
     if (this.contract) {
@@ -139,7 +139,7 @@ export default class KittyService extends EventEmitter {
     const data = this.getContractEventData(eventName, values);
     this.emit(eventName, data);
     // console.log('KittyService::onContractEvent: ', eventName, data);
-  }
+  };
 
   /**
    * Return true if the current user is the contract owner
@@ -148,7 +148,7 @@ export default class KittyService extends EventEmitter {
   isUserOwner = async () => {
     const instance = await this.getContract();
     return instance.read('isOwner', [], this.user);
-  }
+  };
 
   /**
    * Returns true if the current user is allowed
@@ -158,7 +158,7 @@ export default class KittyService extends EventEmitter {
   isUserKittyCreator = async () => {
     const instance = await this.getContract();
     return instance.read('isKittyCreator', [this.user], this.user);
-  }
+  };
 
   /**
    * Returns a list of all the Kitty Creator addresses
@@ -171,7 +171,7 @@ export default class KittyService extends EventEmitter {
         .filter((c) => c !== zeroAddress)
         // remove checksum capitalization for comparison consistancy
         .map((c) => c.toLowerCase()));
-  }
+  };
 
   /**
    * Adds a new Kitty Creator permission for the given address
@@ -206,7 +206,7 @@ export default class KittyService extends EventEmitter {
     const instance = await this.getContract();
     return instance.write('createKittyGen0', [dna], this.user)
       .then((txRecepit) => txRecepit.transactionHash);
-  }
+  };
 
   /**
    * Returns the current number of generation
@@ -251,7 +251,7 @@ export default class KittyService extends EventEmitter {
         cooldown: kittyCooldowns[kitty.cooldownIndex],
         owner: kitty.owner.toLowerCase(),
       }));
-  }
+  };
 
   getKitties = async () => {
     const instance = await this.getContract();
@@ -263,7 +263,7 @@ export default class KittyService extends EventEmitter {
     // console.log(`Kittes for ${this.user} loaded: `, this.kitties);
 
     return this.kitties;
-  }
+  };
 
   getKittesForIds = async (kittyIds) => {
     if (!kittyIds || !kittyIds.length) {
@@ -273,23 +273,23 @@ export default class KittyService extends EventEmitter {
     return Promise.all(kittyIds.map(
       (kittyId) => this.getKitty(kittyId)
     ));
-  }
+  };
 
   breed = async (mumId, dadId) => {
     const instance = await this.getContract();
     return instance.write('breed', [dadId, mumId], this.user)
       .then((result) => result.transactionHash);
-  }
+  };
 
   isApproved = async (address) => {
     const instance = await this.getContract();
     return instance.read('isApprovedForAll', [this.user, address], this.user);
-  }
+  };
 
   approve = async (address) => {
     // set the market as an approved operator
     const instance = await this.getContract();
     return instance.write('setApprovalForAll', [address, true], this.user)
       .then(() => true);
-  }
+  };
 }

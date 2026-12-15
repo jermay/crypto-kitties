@@ -1,5 +1,4 @@
 /* eslint-disable no-console */
-/* eslint-env node */
 /**
  * Writes the deployed contract addresses for the current network to
  * public/contract-addresses.json, keyed by hex chainId, for the front end to load.
@@ -19,7 +18,7 @@ const OUTPUT_FILE = path.join(__dirname, '..', 'public', 'contract-addresses.jso
 function readExisting() {
   try {
     return JSON.parse(fs.readFileSync(OUTPUT_FILE, 'utf8'));
-  } catch (err) {
+  } catch {
     return {};
   }
 }

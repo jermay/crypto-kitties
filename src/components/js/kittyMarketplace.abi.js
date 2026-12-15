@@ -1,6 +1,3 @@
-/* eslint-disable import/prefer-default-export */
-/* eslint-disable quotes */
-/* eslint-disable quote-props */
 export const abi = [
   {
     "inputs": [

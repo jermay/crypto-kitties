@@ -1,4 +1,3 @@
-/* eslint-disable no-param-reassign */
 import {
   createAsyncThunk, createEntityAdapter, createSelector, createSlice
 } from '@reduxjs/toolkit';

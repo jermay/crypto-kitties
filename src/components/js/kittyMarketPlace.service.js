@@ -26,7 +26,7 @@ export default class KittyMarketPlaceService {
     this.contract = null;
     await this.createContractInstance();
     this.subscribeToEvents();
-  }
+  };
 
   createContractInstance = async () => {
     if (!this.contractAddress) {
@@ -43,7 +43,7 @@ export default class KittyMarketPlaceService {
     });
 
     return this.contractPromise;
-  }
+  };
 
   async getContract() {
     if (this.contract) {
@@ -58,14 +58,14 @@ export default class KittyMarketPlaceService {
 
   subscribe = (callback) => {
     this.marketSubscriptions.push(callback);
-  }
+  };
 
   unsubscribe = (callback) => {
     const i = this.marketSubscriptions.findIndex(callback);
     if (i >= 0) {
       this.marketSubscriptions.splice(i, 1);
     }
-  }
+  };
 
   async subscribeToEvents() {
     window.ethereum.on(
@@ -92,14 +92,14 @@ export default class KittyMarketPlaceService {
 
     // emit event
     this.marketSubscriptions.forEach((sub) => sub(cleanTrans));
-  }
+  };
 
   onAccountChanged = (accounts) => {
     // console.log('account changed: ', accounts);
     this.user = accounts[0];
-  }
+  };
 
-  getKitty = async (id) => this.kittyService.getKitty(id)
+  getKitty = async (id) => this.kittyService.getKitty(id);
 
   getOffer = async (tokenId) => {
     // TODO: add hasOffer(uint256 _tokenId) function to contract
@@ -121,14 +121,14 @@ export default class KittyMarketPlaceService {
         }
         return undefined;
       });
-  }
+  };
 
   getOffers = async () => {
     const sellOffers = await this.getAllTokenOnSale();
     const sireOffers = await this.getAllSireOffers();
     const allOffers = sellOffers.concat(sireOffers);
     return allOffers;
-  }
+  };
 
   getAllTokenOnSale = async () => {
     const instance = await this.getContract();
@@ -138,14 +138,14 @@ export default class KittyMarketPlaceService {
     // console.log(`Sell offers loaded: `, offers);
 
     return offers;
-  }
+  };
 
   getOffersForIds = async (tokenIds) => {
     const promises = tokenIds.map((id) => this.getOffer(id));
     const offers = await Promise.all(promises);
 
     return offers;
-  }
+  };
 
   getAllSireOffers = async () => {
     // console.log('getting sire offers');
@@ -156,14 +156,14 @@ export default class KittyMarketPlaceService {
     // console.log('Sire offers loaded: ', offers);
 
     return offers;
-  }
+  };
 
   isApproved = async () => this.kittyService
-    .isApproved(this.contractAddress)
+    .isApproved(this.contractAddress);
 
   // set the market as an approved operator
   approve = async () => this.kittyService
-    .approve(this.contractAddress)
+    .approve(this.contractAddress);
 
 
   sellKitty = async (kittyId, price) => {
@@ -176,14 +176,14 @@ export default class KittyMarketPlaceService {
 
     return instance.write('setOffer', [priceInWei, kittyId], this.user)
       .then(() => true);
-  }
+  };
 
   buyKitty = async (offer) => {
     // TODO: check user balance for insufficient funds
     const instance = await this.getContract();
     return instance.write('buyKitty', [offer.tokenId], this.user, offer.price)
       .then(() => true);
-  }
+  };
 
   setSireOffer = async (kittyId, price) => {
     const instance = await this.getContract();
@@ -192,19 +192,19 @@ export default class KittyMarketPlaceService {
 
     return instance.write('setSireOffer', [priceInWei, kittyId], this.user)
       .then(() => true);
-  }
+  };
 
   buySireRites = async (offer, matronId) => {
     // console.log('buySireRites:: offer: ', offer, ' matronId: ', matronId);
     const instance = await this.getContract();
     return instance.write('buySireRites', [offer.tokenId, matronId], this.user, offer.price)
       .then(() => true);
-  }
+  };
 
   removeOffer = async (tokenId) => {
     // console.log('Removing offer for kittyId:', tokenId);
     const instance = await this.getContract();
     return instance.write('removeOffer', [tokenId], this.user)
       .then(() => true);
-  }
+  };
 }

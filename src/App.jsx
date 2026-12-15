@@ -47,7 +47,7 @@ export default function App() {
 
   // only include feature routes if wallet connected
   // to a supported network
-  let routes = null;
+  let routes;
   if (wallet.account && onSupportedNetwork === true) {
     const factoryRoute = wallet.isKittyCreator
       ? (

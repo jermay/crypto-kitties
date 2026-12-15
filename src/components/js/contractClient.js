@@ -74,7 +74,7 @@ function findRevertReason(err) {
       try {
         [reason] = decodeErrorResult({ abi: [], data, }).args;
         return true;
-      } catch (decodeErr) {
+      } catch {
         // not decodable: keep looking
       }
     }
@@ -153,7 +153,7 @@ export default class ContractClient {
     } catch (err) {
       throw toFriendlyError(err);
     }
-  }
+  };
 
   /**
    * Sends a transaction and waits for it to be mined (like web3.js 1.x `send()`).
@@ -195,7 +195,7 @@ export default class ContractClient {
     } catch (err) {
       throw toFriendlyError(err);
     }
-  }
+  };
 
   /**
    * Watches the contract's events.

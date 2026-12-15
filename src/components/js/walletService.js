@@ -13,14 +13,14 @@ export default class WalletService {
   }
 
   connect = async () => this.walletClient.requestAddresses()
-    .then((accounts) => accounts[0].toLowerCase())
+    .then((accounts) => accounts[0].toLowerCase());
 
   getNetwork = async () => this.publicClient.getChainId()
     .then((chainId) => {
       const network = WalletService.getNetworkFromNum(chainId);
       // console.log('getNetwork: networkId: ', chainId, network);
       return network;
-    })
+    });
 
   static getNetworkFromHex(hex) {
     const result = Object.values(EthNetworks)

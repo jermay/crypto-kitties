@@ -35,7 +35,7 @@ export default class Service {
     this.kitty = new KittyService(clients);
     this.market = new KittyMarketPlaceService(clients);
     this.wallet = new WalletService(clients);
-  }
+  };
 
   static loadContractAddresses = async () => {
     if (!Service.chainIdToAddress) {
@@ -48,7 +48,7 @@ export default class Service {
       Service.chainIdToAddress = await response.json();
     }
     return Service.chainIdToAddress;
-  }
+  };
 
   static initContracts = async (chainId) => {
     const chainIdToAddress = await Service.loadContractAddresses();
@@ -61,5 +61,5 @@ export default class Service {
 
     Service.kitty.init(contractAddresses.kitty);
     Service.market.init(contractAddresses.market, Service.kitty);
-  }
+  };
 }
