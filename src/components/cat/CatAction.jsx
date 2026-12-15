@@ -93,8 +93,7 @@ export default function CatAction(props) {
           <InputGroup.Append>
             <InputGroup.Text>ETH</InputGroup.Text>
             <Button type="submit">
-              {btnText}
-              Kitty
+              {`${btnText} Kitty`}
             </Button>
             <Button
               variant="secondary"
