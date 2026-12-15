@@ -1,4 +1,3 @@
-/* eslint-env node, mocha */
 const { expect, } = require('chai');
 const truffleAssert = require('truffle-assertions');
 const { inSequence, zeroAddress, } = require('./kittyUtils');

@@ -49,9 +49,5 @@ export default function TransactionStatusToast() {
     );
   });
 
-  return (
-    <>
-      {toasts}
-    </>
-  );
+  return toasts;
 }

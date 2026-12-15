@@ -1,5 +1,3 @@
-/* eslint-disable class-methods-use-this */
-/* eslint-disable max-classes-per-file */
 import KittyDNA from './dna';
 import ColorCattribute from './ColorCattribute';
 import Cattribute from './Cattribute';

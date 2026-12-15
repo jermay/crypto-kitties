@@ -1,5 +1,4 @@
 /* eslint-disable no-console, no-await-in-loop */
-/* eslint-env node */
 /**
  * Seeds a local chain with test data:
  *  - gen 0 kitties with random DNA, created by the contract owner (accounts[0])

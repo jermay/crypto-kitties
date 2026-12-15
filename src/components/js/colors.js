@@ -1,4 +1,3 @@
-/* eslint-disable import/prefer-default-export */
 // adapted from https://github.com/arcticfrostgaming/lumio
 
 export const colorObj = {

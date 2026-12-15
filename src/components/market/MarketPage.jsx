@@ -16,7 +16,7 @@ export default function MarketPage() {
   const eventData = useSelector((state) => state.offers.event);
   let eventAlert = null;
   if (eventData) {
-    let msg = '';
+    let msg;
     switch (eventData.TxType) {
       case MarketTransType.sellOfferPurchased:
         msg = `Successfully purchased kitty #${eventData.tokenId}`;
