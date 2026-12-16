@@ -14,7 +14,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { test as base, expect } from '@playwright/test';
-import { createPublicClient, http } from 'viem';
+import { createPublicClient, encodeFunctionData, http } from 'viem';
 
 import {
   ACCOUNTS, ADDRESSES_FILE, CHAIN_ID, RPC_URL, repoRoot, rpc,
@@ -119,17 +119,35 @@ export const test = base.extend({
   /**
    * The test chain, to check what the UI did:
    * `rpc`, `balance(address)`, `kitty(fn, args)` / `market(fn, args)` (view calls, viem values).
+   * To act as another user, outside the app: `sendMarket(from, fn, args)` sends a transaction,
+   * `inOneBlock(fn)` mines everything `fn` sends in a single block.
    */
   chain: async ({ contracts, }, use) => {
     const client = createPublicClient({ transport: http(RPC_URL), });
+    const kittyAbi = artifactAbi('KittyFactory');
+    const marketAbi = artifactAbi('KittyMarketPlace');
     const read = (address, abi) => (functionName, args = []) => client.readContract({
       address, abi, functionName, args,
     });
     await use({
       rpc,
       balance: (address) => client.getBalance({ address, }),
-      kitty: read(contracts.kitty, artifactAbi('KittyFactory')),
-      market: read(contracts.market, artifactAbi('KittyMarketPlace')),
+      kitty: read(contracts.kitty, kittyAbi),
+      market: read(contracts.market, marketAbi),
+      sendMarket: (from, functionName, args = []) => rpc('eth_sendTransaction', [{
+        from,
+        to: contracts.market,
+        data: encodeFunctionData({ abi: marketAbi, functionName, args, }),
+      }]),
+      async inOneBlock(fn) {
+        await rpc('evm_setAutomine', [false]);
+        try {
+          await fn();
+          await rpc('evm_mine');
+        } finally {
+          await rpc('evm_setAutomine', [true]);
+        }
+      },
     });
   },
 

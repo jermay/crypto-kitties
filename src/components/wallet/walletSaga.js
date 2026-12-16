@@ -1,5 +1,5 @@
 import { createAction } from '@reduxjs/toolkit';
-import { eventChannel } from 'redux-saga';
+import { buffers, eventChannel } from 'redux-saga';
 import {
   take, call, put, all, select, race
 } from 'redux-saga/effects';
@@ -191,7 +191,7 @@ function createAccountChangedChannel() {
 
     return () => window.ethereum
       .off('accountsChanged', emitAccount);
-  });
+  }, buffers.expanding());
 }
 
 /**
@@ -251,7 +251,7 @@ function createNetworkChangedChannel() {
 
     return () => window.ethereum
       .off('chainChanged', emitNetwork);
-  });
+  }, buffers.expanding());
 }
 
 /**

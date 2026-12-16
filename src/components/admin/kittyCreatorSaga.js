@@ -1,4 +1,4 @@
-import { eventChannel } from 'redux-saga';
+import { buffers, eventChannel } from 'redux-saga';
 import {
   all, put, take,
 } from 'redux-saga/effects';
@@ -19,7 +19,7 @@ function createCreatorAddedEventChannel() {
     Service.kitty.on(KittyService.eventNames.KittyCreatorAdded, onEvent);
 
     return () => Service.kitty.off(KittyService.eventNames.KittyCreatorAdded, onEvent);
-  });
+  }, buffers.expanding());
 }
 
 function createCreatorRemovedEventChannel() {
@@ -32,7 +32,7 @@ function createCreatorRemovedEventChannel() {
     Service.kitty.on(KittyService.eventNames.KittyCreatorRemoved, onEvent);
 
     return () => Service.kitty.off(KittyService.eventNames.KittyCreatorRemoved, onEvent);
-  });
+  }, buffers.expanding());
 }
 
 
