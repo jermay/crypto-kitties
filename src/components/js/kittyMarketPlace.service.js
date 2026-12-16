@@ -61,7 +61,7 @@ export default class KittyMarketPlaceService {
   };
 
   unsubscribe = (callback) => {
-    const i = this.marketSubscriptions.findIndex(callback);
+    const i = this.marketSubscriptions.indexOf(callback);
     if (i >= 0) {
       this.marketSubscriptions.splice(i, 1);
     }
