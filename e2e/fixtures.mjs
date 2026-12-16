@@ -27,12 +27,14 @@ function artifactAbi(name) {
 
 /**
  * The injected provider. Runs in the browser, so it can only use what is passed in.
- * window.e2eWallet.switchAccount(address) changes the account like a wallet would.
+ * window.e2eWallet.switchAccount(address) changes the account like a wallet would;
+ * window.e2eWallet.rejectNextTransaction() makes the next transaction fail as if rejected.
  */
 function installProvider({ rpcUrl, account, }) {
   const listeners = {};
   let current = account;
   let connected = false;
+  let rejectNext = false;
   let nextId = 1;
 
   const emit = (event, value) => (listeners[event] || []).forEach((fn) => fn(value));
@@ -62,6 +64,13 @@ function installProvider({ rpcUrl, account, }) {
           return [current];
         case 'eth_accounts':
           return connected ? [current] : [];
+        case 'eth_sendTransaction':
+          if (rejectNext) {
+            // like the user clicking Reject in the wallet (EIP-1193 code 4001)
+            rejectNext = false;
+            throw Object.assign(new Error('User rejected the request.'), { code: 4001, });
+          }
+          return send(method, params);
         default:
           return send(method, params);
       }
@@ -83,6 +92,9 @@ function installProvider({ rpcUrl, account, }) {
     switchAccount(address) {
       current = address;
       emit('accountsChanged', [address]);
+    },
+    rejectNextTransaction() {
+      rejectNext = true;
     },
   };
 }
@@ -171,6 +183,10 @@ export const test = base.extend({
       },
       async switchAccount(address) {
         await page.evaluate((a) => window.e2eWallet.switchAccount(a), address);
+      },
+      /** The next transaction fails as if the user rejected it in the wallet. */
+      async rejectNextTransaction() {
+        await page.evaluate(() => window.e2eWallet.rejectNextTransaction());
       },
     });
   },
