@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: ISC
-pragma solidity ^0.8.39;
+pragma solidity ^0.9.0;
 
 /*
  * Market place to trade kitties (should **in theory** be used for any ERC721 token)

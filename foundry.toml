@@ -8,11 +8,11 @@ out = "out"
 libs = ["lib"]
 optimizer = false
 # One compiler for the whole project (#108).
-solc_version = "0.8.39"
+solc_version = "0.9.0"
 # Only *.t.sol files hold tests. The helper contracts in contracts/test/ have functions
 # named test_... (e.g. test_setKittyCooldownEnd) that forge would otherwise run as tests.
 match_path = "test/**/*.t.sol"
 
 [lint]
-# Off while the 0.5-era code is being upgraded (#108).
+# Off: `forge lint contracts` reports design findings from before the 0.9 upgrade (see the backlog).
 lint_on_build = false

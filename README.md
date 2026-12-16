@@ -84,7 +84,7 @@ https://guide.cryptokitties.co/guide/cat-features/cooldown-speed
 
 ### Contract tests
 
-`npm test` runs the forge tests in `test/*.t.sol` (`npm run forge -- test -vvv` for traces on failures). Contracts, tests and scripts are Solidity 0.8 (one compiler version, `solc_version` in `foundry.toml`); the tests deploy the contracts with `new`, using the helpers in `contracts/test/` where they need internal state.
+`npm test` runs the forge tests in `test/*.t.sol` (`npm run forge -- test -vvv` for traces on failures). Contracts, tests and scripts are Solidity 0.9 (one compiler version, `solc_version` in `foundry.toml`); the tests deploy the contracts with `new`, using the helpers in `contracts/test/` where they need internal state.
 
 ### Front-end tests
 
