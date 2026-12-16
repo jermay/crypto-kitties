@@ -141,7 +141,7 @@ function* watchMarketChannel() {
       // broadcast event
       yield put(marketEvent(eventData));
     } catch (err) {
-      onOfferError(err);
+      yield call(onOfferError, err);
     }
   }
 }
@@ -157,7 +157,7 @@ function* onCancelOffer(tokenId) {
 
     yield put(removeOffer({ kittyId: tokenId, }));
   } catch (err) {
-    onOfferError(err);
+    yield call(onOfferError, err);
   }
 }
 
@@ -172,7 +172,7 @@ function* onBuyOffer(offer) {
 
     yield put(buyKitty({ offer, }));
   } catch (err) {
-    onOfferError(err);
+    yield call(onOfferError, err);
   }
 }
 
