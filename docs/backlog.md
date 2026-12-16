@@ -26,9 +26,6 @@ Add rough ideas here; open an issue once one is clear enough to work on.
 - **`sireKitty` thunk prefix is `offer/sireKitty`**, the other offer thunks use `offers/…`, so
   `offerRejectedActionMatcher` (offerSaga) misses its rejections. Harmless today; rename for consistency
   (also changes the action type the toast watcher uses, via `typePrefix`).
-- **`dispatchAlertOnEventMatch` (offerSaga) stops on any `offers/*/rejected`**, not just its own request,
-  e.g. a failed `getOffers` reload drops the "Successfully purchased" message of a pending buy. Match the
-  thunk's requestId instead.
 - **A timed-out breed that is mined later shows no birth view**: the breed saga stopped waiting at the timeout,
   so the breed page stays at READY with parents now on cooldown (the kitten does appear in My Kitties).
 - **Cat Factory: the design resets when leaving the page** (local component state), also while its create
