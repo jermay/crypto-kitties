@@ -18,7 +18,8 @@
     "anvil": "node scripts/foundry.mjs anvil",
     "e2e:install": "node scripts/playwright.mjs install chromium",
     "e2e": "node scripts/playwright.mjs test",
-    "e2e:ui": "node scripts/playwright.mjs test --ui"
+    "e2e:ui": "node scripts/playwright.mjs test --ui",
+    "abi:export": "node scripts/foundry.mjs forge build && node scripts/export-abis.mjs"
   },
   "repository": {
     "type": "git",

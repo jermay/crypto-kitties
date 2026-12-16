@@ -1,4 +1,5 @@
-pragma solidity >=0.5.0 <0.6.0;
+// SPDX-License-Identifier: ISC
+pragma solidity ^0.9.0;
 import "../KittyAdmin.sol";
 
 contract KittyAdminTest is KittyAdmin {

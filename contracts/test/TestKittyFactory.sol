@@ -1,4 +1,5 @@
-pragma solidity ^0.5.12;
+// SPDX-License-Identifier: ISC
+pragma solidity ^0.9.0;
 import "../KittyFactory.sol";
 
 contract TestKittyFactory is KittyFactory {
@@ -17,7 +18,7 @@ contract TestKittyFactory is KittyFactory {
         uint256 _genes,
         address _owner
     ) public returns (uint256) {
-        _createKitty(_mumId, _dadId, _generation, _genes, _owner);
+        return _createKitty(_mumId, _dadId, _generation, _genes, _owner);
     }
 
     function test_setGenZeroCounter(uint256 _value) public {
@@ -33,7 +34,7 @@ contract TestKittyFactory is KittyFactory {
     }
 
     function getNow() public view returns (uint256) {
-        return now;
+        return block.timestamp;
     }
 
     function test_setKittyCooldownEnd(uint256 _kittyId, uint64 _unixTimeInSec) public {

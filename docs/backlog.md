@@ -4,13 +4,12 @@ Bugs and planned work are tracked in [GitHub Issues](https://github.com/jermay/c
 Each issue gets its own branch when it's picked up; write `Fixes #N` in the PR description so the issue
 closes when the PR is merged.
 
-Open as of 2026-12-16 (#63 is fixed on `fix/single-transaction` and closes when that PR is merged):
+Open as of 2026-12-16 (#108 is fixed on `chore/solidity-0.8` and closes when that PR is merged):
 
 | Issue | Title | Labels |
 |---|---|---|
-| #63 | Multiple simultaneous trans state inconsistency | bug, UI |
 | #100 | Contract: validate DNA in `createKittyGen0` | enhancement, Contract |
-| #108 | Contracts: upgrade Solidity 0.5.12 → 0.8 (after #102) | enhancement, Contract |
+| #108 | Contracts: upgrade Solidity 0.5.12 → 0.8 (after #102); done as 0.9.0 | enhancement, Contract |
 
 ## Ideas (not ready for an issue yet)
 Add rough ideas here; open an issue once one is clear enough to work on.
@@ -22,5 +21,10 @@ Add rough ideas here; open an issue once one is clear enough to work on.
   it in the wallet (replacement transactions change the hash).
 - **A timed-out breed that is mined later shows no birth view**: the breed saga stopped waiting at the timeout,
   so the breed page stays at READY with parents now on cooldown (the kitten does appear in My Kitties).
+- **`forge lint contracts` findings** (33 warnings, from before the 0.9 upgrade; `lint_on_build` is off):
+  unsafe-typecast 20 (the narrowing casts, e.g. `uint16(...)`), missing-events-access-control 8 (approval and
+  kitty creator state changes without an event), locked-ether 1, block-timestamp 1 (cooldowns: fine for a
+  demo), arbitrary-send-eth 1 (paying the seller: by design). Fix or silence each with a reason, then turn
+  `lint_on_build` on.
 - **Cat Factory: the design resets when leaving the page** (local component state), also while its create
   transaction is pending; the birth alert still shows the new kitten. Cosmetic.

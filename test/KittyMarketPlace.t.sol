@@ -1,10 +1,14 @@
 // SPDX-License-Identifier: ISC
-pragma solidity ^0.8.24;
+pragma solidity ^0.9.0;
 
 import {KittyTestBase} from "./KittyTestBase.sol";
-import {IKittyContract} from "./interfaces/IKittyFactory.sol";
-import {IKittyMarket} from "./interfaces/IKittyMarket.sol";
-import {ITestKittyFactory, ITestKittyMarketPlace} from "./interfaces/ITestHelpers.sol";
+import {IKittyMarketPlace} from "../contracts/IKittyMarketplace.sol";
+import {KittyContract} from "../contracts/KittyContract.sol";
+import {KittyMarketPlace} from "../contracts/KittyMarketPlace.sol";
+import {TestKittyFactory} from "../contracts/test/TestKittyFactory.sol";
+import {TestKittyMarketPlace} from "../contracts/test/TestKitttyMarketPlace.sol";
+import {TestSeller} from "../contracts/test/TestSeller.sol";
+import {IERC721} from "../contracts/IERC721.sol";
 
 /**
  * Port of test/kittyMarketPlace.test.js. Test names follow `describe` / `it`. The JS tests shared
@@ -12,8 +16,8 @@ import {ITestKittyFactory, ITestKittyMarketPlace} from "./interfaces/ITestHelper
  * one test function per offer type.
  */
 contract KittyMarketPlaceTests is KittyTestBase {
-    ITestKittyFactory internal kittyFactory;
-    ITestKittyMarketPlace internal kittyMarketPlace;
+    TestKittyFactory internal kittyFactory;
+    TestKittyMarketPlace internal kittyMarketPlace;
 
     // Market
     address internal kittyOwner;
@@ -57,22 +61,22 @@ contract KittyMarketPlaceTests is KittyTestBase {
     }
 
     function createContracts() internal {
-        kittyFactory = ITestKittyFactory(deploy(contractOwner, "TestKittyFactory.sol:TestKittyFactory"));
-        kittyMarketPlace = ITestKittyMarketPlace(
-            deploy(contractOwner, "TestKitttyMarketPlace.sol:TestKittyMarketPlace", abi.encode(address(kittyFactory)))
-        );
+        vm.startPrank(contractOwner);
+        kittyFactory = new TestKittyFactory();
+        kittyMarketPlace = new TestKittyMarketPlace(address(kittyFactory));
+        vm.stopPrank();
     }
 
-    /// The JS `Market` beforeEach: kitty 1 for kittyOwner, with the market as approved operator.
+    /// The JS `Market` beforeEach: kitty 1 for its owner, with the market as approved operator.
     function initMarket() internal {
         vm.prank(contractOwner);
         kittyMarketPlace.setKittyContract(address(kittyFactory));
         createKitty(kittyFactory, kitty);
-        setOperator(factory(), kittyOwner, address(kittyMarketPlace), true);
+        setOperator(factory(), kitty.owner, address(kittyMarketPlace), true);
     }
 
-    function factory() internal view returns (IKittyContract) {
-        return IKittyContract(address(kittyFactory));
+    function factory() internal view returns (KittyContract) {
+        return kittyFactory;
     }
 
     function offer(bool isSire, uint256 price, uint256 tokenId, address from) internal {
@@ -100,7 +104,7 @@ contract KittyMarketPlaceTests is KittyTestBase {
 
     function expectMarketEvent(string memory txType, address sender, uint256 tokenId) internal {
         vm.expectEmit(address(kittyMarketPlace));
-        emit IKittyMarket.MarketTransaction(txType, sender, tokenId);
+        emit IKittyMarketPlace.MarketTransaction(txType, sender, tokenId);
     }
 
     function expectOffer(uint256 tokenId, address expSeller, uint256 expPrice, uint256 expIndex, bool expSire)
@@ -120,8 +124,8 @@ contract KittyMarketPlaceTests is KittyTestBase {
     // Init
 
     function test_init_ShouldBeDeployed() public {
-        address deployed =
-            deploy(contractOwner, "KittyMarketPlace.sol:KittyMarketPlace", abi.encode(address(kittyFactory)));
+        vm.prank(contractOwner);
+        address deployed = address(new KittyMarketPlace(address(kittyFactory)));
         assertGt(deployed.code.length, 0);
     }
 
@@ -417,6 +421,66 @@ contract KittyMarketPlaceTests is KittyTestBase {
 
     function test_market_buySireRites_ShouldRevertIfTheOrderIsNotActive() public {
         executeRevertsIfTheOfferIsNotActive(true);
+    }
+
+    // Market: Execute offer, when the seller is a contract
+
+    /// Gives the kitty to a TestSeller, which offers it; it watches the kitty (sell) or the kitten (sire).
+    function initSellerContractOffer(bool isSire) internal returns (TestSeller seller) {
+        seller = new TestSeller(IERC721(address(kittyFactory)));
+        kitty.owner = address(seller);
+        initExecuteOffer(isSire);
+        offer(isSire, EXP_PRICE);
+        seller.watch(isSire ? 3 : kitty.kittyId);
+    }
+
+    function executePaysASellerThatNeedsMoreThanTheGasStipend(bool isSire) internal {
+        TestSeller seller = initSellerContractOffer(isSire);
+
+        executeOffer(isSire, EXP_PRICE);
+
+        assertEq(seller.received(), EXP_PRICE, "received");
+        assertEq(address(seller).balance, EXP_PRICE, "balance");
+    }
+
+    function executeRevertsIfTheSellerRejectsThePayment(bool isSire) internal {
+        TestSeller seller = initSellerContractOffer(isSire);
+        seller.setRejectPayment(true);
+
+        vm.expectRevert("payment failed");
+        executeOffer(isSire, EXP_PRICE);
+    }
+
+    function executePaysTheSellerLast(bool isSire) internal {
+        TestSeller seller = initSellerContractOffer(isSire);
+
+        executeOffer(isSire, EXP_PRICE);
+
+        assertEq(seller.watchedOwnerWhenPaid(), buyer);
+    }
+
+    function test_market_buyKitty_ShouldPayASellerContractThatNeedsMoreThanTheGasStipend() public {
+        executePaysASellerThatNeedsMoreThanTheGasStipend(false);
+    }
+
+    function test_market_buyKitty_ShouldRevertIfTheSellerRejectsThePayment() public {
+        executeRevertsIfTheSellerRejectsThePayment(false);
+    }
+
+    function test_market_buyKitty_ShouldPayTheSellerAfterTheKittyIsTransferred() public {
+        executePaysTheSellerLast(false);
+    }
+
+    function test_market_buySireRites_ShouldPayASellerContractThatNeedsMoreThanTheGasStipend() public {
+        executePaysASellerThatNeedsMoreThanTheGasStipend(true);
+    }
+
+    function test_market_buySireRites_ShouldRevertIfTheSellerRejectsThePayment() public {
+        executeRevertsIfTheSellerRejectsThePayment(true);
+    }
+
+    function test_market_buySireRites_ShouldPayTheSellerAfterTheKittenIsTransferred() public {
+        executePaysTheSellerLast(true);
     }
 
     // Market: Get all active offers

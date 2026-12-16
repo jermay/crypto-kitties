@@ -1,4 +1,5 @@
-pragma solidity ^0.5.12;
+// SPDX-License-Identifier: ISC
+pragma solidity ^0.9.0;
 import "../KittyContract.sol";
 
 contract TestKittyContract is KittyContract {
@@ -22,14 +23,15 @@ contract TestKittyContract is KittyContract {
     ) public {
         Kitty memory newKitty = Kitty({
             genes: _genes,
-            birthTime: uint64(now),
-            cooldownEndTime: uint64(now),
+            birthTime: uint64(block.timestamp),
+            cooldownEndTime: uint64(block.timestamp),
             mumId: uint32(_mumId),
             dadId: uint32(_dadId),
             generation: uint16(_generation),
             cooldownIndex: uint16(_cooldownIndex)
         });
-        uint256 id = kitties.push(newKitty) - 1;
+        kitties.push(newKitty);
+        uint256 id = kitties.length - 1;
         kittyToOwner[id] = _owner;
         ownerKittyCount[_owner] += 1;
     }

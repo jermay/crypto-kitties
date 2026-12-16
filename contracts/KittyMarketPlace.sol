@@ -1,4 +1,5 @@
-pragma solidity ^0.5.12;
+// SPDX-License-Identifier: ISC
+pragma solidity ^0.9.0;
 
 import "./Ownable.sol";
 import "./KittyFactory.sol";
@@ -19,7 +20,7 @@ contract KittyMarketPlace is Ownable, IKittyMarketPlace {
     Offer[] offers;
     mapping(uint256 => Offer) tokenIdToOffer;
 
-    constructor(address _kittyContractAddress) public {
+    constructor(address _kittyContractAddress) {
         setKittyContract(_kittyContractAddress);
     }
 
@@ -167,7 +168,7 @@ contract KittyMarketPlace is Ownable, IKittyMarketPlace {
         bool isSireOffer
     ) internal {
         Offer memory newOffer = Offer(
-            msg.sender,
+            payable(msg.sender),
             _price,
             offers.length,
             _tokenId,
@@ -222,7 +223,7 @@ contract KittyMarketPlace is Ownable, IKittyMarketPlace {
 
     /**
      * Executes the purchase of _tokenId.
-     * Sends the funds to the seller and transfers the token using transferFrom in Kittycontract.
+     * Transfers the token using transferFrom in Kittycontract, then sends the funds to the seller.
      * Emits the MarketTransaction event with txType "Buy".
      * Requirement: The msg.value needs to equal the price of _tokenId
      * Requirement: There must be an active offer for _tokenId
@@ -231,30 +232,29 @@ contract KittyMarketPlace is Ownable, IKittyMarketPlace {
         Offer memory offer = tokenIdToOffer[_tokenId];
         require(msg.value == offer.price, "payment must be exact");
 
-        _executeOffer(offer);
+        // remove the offer before any external call, to prevent re-entry
+        _setOfferInactive(_tokenId);
 
         // tranfer kitty ownership
         _kittyContract.transferFrom(offer.seller, msg.sender, _tokenId);
 
-        // emit event
         emit MarketTransaction("Buy", msg.sender, _tokenId);
+
+        _paySeller(offer);
     }
 
-    function _executeOffer(Offer memory offer) internal {
-        // Important: remove offer BEFORE payment
-        // to prevent re-entry attack
-        _setOfferInactive(offer.tokenId);
-
-        // tansfer funds from buyer to seller
-        // TODO: make payment PULL istead of push
+    /// Pays the seller last, after every state change (checks-effects-interactions). `call` forwards
+    /// all the gas, so a seller contract with a `receive` that does work gets paid too.
+    function _paySeller(Offer memory offer) internal {
         if (offer.price > 0) {
-            offer.seller.transfer(offer.price);
+            (bool paid, ) = offer.seller.call{value: offer.price}("");
+            require(paid, "payment failed");
         }
     }
 
     /**
      * Purchase of siring rites
-     * Sends funds to the seller and sets sire approval for the matron
+     * Sets sire approval for the matron, breeds and gives the kitten to the buyer, then sends the funds to the seller
      * Emits a MarketTransaction event with TxType "Sire Rites"
      * Requirement: The msg.value needs to equal the siring price of _tokenId
      * Requirement: msg.sender owns _matronTokenId
@@ -273,7 +273,8 @@ contract KittyMarketPlace is Ownable, IKittyMarketPlace {
             "matron on cooldown"
         );
 
-        _executeOffer(offer);
+        // remove the offer before any external call, to prevent re-entry
+        _setOfferInactive(_sireTokenId);
 
         // set sire rites
         _kittyContract.sireApprove(_sireTokenId, _matronTokenId, true);
@@ -281,5 +282,7 @@ contract KittyMarketPlace is Ownable, IKittyMarketPlace {
         _kittyContract.transferFrom(address(this), msg.sender, kittenId);
 
         emit MarketTransaction("Sire Rites", msg.sender, _sireTokenId);
+
+        _paySeller(offer);
     }
 }

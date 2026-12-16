@@ -1,5 +1,8 @@
-pragma solidity ^0.5.12;
+// SPDX-License-Identifier: ISC
+pragma solidity ^0.9.0;
 
 contract TestBadNFTReceiver {
-    function() external payable {}
+    fallback() external payable {}
+
+    receive() external payable {}
 }
