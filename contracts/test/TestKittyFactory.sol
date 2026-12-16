@@ -18,7 +18,7 @@ contract TestKittyFactory is KittyFactory {
         uint256 _genes,
         address _owner
     ) public returns (uint256) {
-        _createKitty(_mumId, _dadId, _generation, _genes, _owner);
+        return _createKitty(_mumId, _dadId, _generation, _genes, _owner);
     }
 
     function test_setGenZeroCounter(uint256 _value) public {

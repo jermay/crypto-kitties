@@ -1,15 +1,17 @@
 // SPDX-License-Identifier: ISC
-pragma solidity ^0.8.24;
+pragma solidity ^0.8.39;
 
 import {stdError} from "forge-std/StdError.sol";
 
 import {KittyTestBase} from "./KittyTestBase.sol";
-import {IKittyContract} from "./interfaces/IKittyFactory.sol";
-import {ITestKittyContract} from "./interfaces/ITestHelpers.sol";
+import {IERC721} from "../contracts/IERC721.sol";
+import {TestBadNFTReceiver} from "../contracts/test/TestBadNFTReceiver.sol";
+import {TestERC721Receiver} from "../contracts/test/TestERC721Receiver.sol";
+import {TestKittyContract} from "../contracts/test/TestKittyContract.sol";
 
 /// Port of test/kittycontract.test.js (ERC721 part of KittyContract). Test names follow `describe` / `it`.
 contract KittyContractTests is KittyTestBase {
-    ITestKittyContract internal kittyContract;
+    TestKittyContract internal kittyContract;
     KittyData internal kitty;
     address internal kittyOwner;
     address internal newOwner;
@@ -31,7 +33,8 @@ contract KittyContractTests is KittyTestBase {
             cooldownIndex: 2,
             owner: kittyOwner
         });
-        kittyContract = ITestKittyContract(deploy(contractOwner, "TestKittyContract.sol:TestKittyContract"));
+        vm.prank(contractOwner);
+        kittyContract = new TestKittyContract();
     }
 
     function addKitty(KittyData memory cat) internal {
@@ -129,7 +132,7 @@ contract KittyContractTests is KittyTestBase {
     function test_transfer_ShouldEmitATransferEvent() public {
         addKitty(kitty);
         vm.expectEmit(address(kittyContract));
-        emit IKittyContract.Transfer(kittyOwner, newOwner, kitty.kittyId);
+        emit IERC721.Transfer(kittyOwner, newOwner, kitty.kittyId);
 
         vm.prank(kittyOwner);
         kittyContract.transfer(newOwner, kitty.kittyId);
@@ -180,7 +183,7 @@ contract KittyContractTests is KittyTestBase {
     function expectTransferFromOwner(address sender) internal {
         address recipient = account5;
         vm.expectEmit(address(kittyContract));
-        emit IKittyContract.Transfer(kittyOwner, recipient, kitty.kittyId);
+        emit IERC721.Transfer(kittyOwner, recipient, kitty.kittyId);
 
         vm.prank(sender);
         kittyContract.transfer(recipient, kitty.kittyId);
@@ -246,7 +249,7 @@ contract KittyContractTests is KittyTestBase {
     function test_approve_ShouldEmitAnApprovalEvent() public {
         addKitty(kitty);
         vm.expectEmit(address(kittyContract));
-        emit IKittyContract.Approval(kitty.owner, newOwner, kitty.kittyId);
+        emit IERC721.Approval(kitty.owner, newOwner, kitty.kittyId);
 
         vm.prank(kitty.owner);
         kittyContract.approve(newOwner, kitty.kittyId);
@@ -324,7 +327,7 @@ contract KittyContractTests is KittyTestBase {
     function test_operatorApproval_ShouldEmitAnApprovalForAllEvent() public {
         address operator1 = account4;
         vm.expectEmit(address(kittyContract));
-        emit IKittyContract.ApprovalForAll(kittyOwner, operator1, true);
+        emit IERC721.ApprovalForAll(kittyOwner, operator1, true);
 
         setOperator(operator1, true);
     }
@@ -435,7 +438,7 @@ contract KittyContractTests is KittyTestBase {
 
     function test_safeTransferFrom_ShouldTransferWhenTheReceiverIsAnERC721Contract() public {
         addKitty(kitty);
-        address erc721Receiver = deploy(contractOwner, "TestERC721Receiver.sol:TestERC721Receiver");
+        address erc721Receiver = address(new TestERC721Receiver());
 
         vm.prank(kitty.owner);
         kittyContract.safeTransferFrom(kitty.owner, erc721Receiver, kitty.kittyId);
@@ -443,11 +446,11 @@ contract KittyContractTests is KittyTestBase {
         assertEq(kittyContract.ownerOf(kitty.kittyId), erc721Receiver);
     }
 
-    /// The bad receiver only has a fallback, which returns no data. Decoding the missing bytes4
+    /// The bad receiver only has fallback / receive, which return no data. Decoding the missing bytes4
     /// return value reverts without a reason, so the expected revert data is empty.
     function test_safeTransferFrom_ShouldRevertWhenTheReceiverContractIsNotERC721Compliant() public {
         addKitty(kitty);
-        address uncompliantContract = deploy(contractOwner, "TestBadNFTReceiver.sol:TestBadNFTReceiver");
+        address uncompliantContract = address(new TestBadNFTReceiver());
 
         vm.prank(kitty.owner);
         vm.expectRevert(bytes(""));

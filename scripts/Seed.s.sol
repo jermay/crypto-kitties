@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: ISC
-pragma solidity ^0.8.24;
+pragma solidity ^0.8.39;
 
 import {Script, console} from "forge-std/Script.sol";
 
-import {IKittyFactory} from "../test/interfaces/IKittyFactory.sol";
-import {IKittyMarket} from "../test/interfaces/IKittyMarket.sol";
+import {KittyFactory} from "../contracts/KittyFactory.sol";
+import {KittyMarketPlace} from "../contracts/KittyMarketPlace.sol";
 
 /**
  * Seeds the local chain with test data (replaces scripts/seed.js):
@@ -22,8 +22,8 @@ contract Seed is Script {
     uint256 internal constant NUM_TO_BUYER = 2;
 
     function run(address kittyAddress, address marketAddress, address owner, address buyer) external {
-        IKittyFactory kitty = IKittyFactory(kittyAddress);
-        IKittyMarket market = IKittyMarket(marketAddress);
+        KittyFactory kitty = KittyFactory(kittyAddress);
+        KittyMarketPlace market = KittyMarketPlace(marketAddress);
         uint256[NUM_SELL] memory sellPrices = [uint256(0.1 ether), 0.25 ether, 0.5 ether];
         uint256[NUM_SIRE] memory sirePrices = [uint256(0.05 ether), 0.1 ether];
 
@@ -75,7 +75,7 @@ contract Seed is Script {
      * Random 16 digit DNA within the ranges the front end supports
      * (see src/components/js/dna.js and the DNA table in the README)
      */
-    function randomDna() internal returns (uint256 dna) {
+    function randomDna() internal view returns (uint256 dna) {
         dna = color(); // body color
         dna = dna * 100 + color(); // accent color
         dna = dna * 100 + color(); // eye color
@@ -88,7 +88,7 @@ contract Seed is Script {
         dna = dna * 10 + vm.randomUint(0, 7); // mysterious
     }
 
-    function color() internal returns (uint256) {
+    function color() internal view returns (uint256) {
         return vm.randomUint(10, 99);
     }
 }

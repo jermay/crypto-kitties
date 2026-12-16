@@ -1,25 +1,27 @@
 // SPDX-License-Identifier: ISC
-pragma solidity ^0.8.24;
+pragma solidity ^0.8.39;
 
 import {KittyTestBase} from "./KittyTestBase.sol";
-import {IKittyAdmin} from "./interfaces/IKittyFactory.sol";
-import {IKittyAdminTest} from "./interfaces/ITestHelpers.sol";
+import {KittyAdmin} from "../contracts/KittyAdmin.sol";
+import {KittyAdminTest} from "../contracts/test/KittyAdminTest.sol";
 
 /// Port of test/kittyAdmin.test.js. Test names follow `describe` / `it`.
 contract KittyAdminTests is KittyTestBase {
-    IKittyAdminTest internal kittyAdmin;
+    KittyAdminTest internal kittyAdmin;
     address internal testCreator;
     uint256 internal constant STARTING_INDEX = 2;
 
     function setUp() public {
         testCreator = account1;
-        kittyAdmin = IKittyAdminTest(deploy(contractOwner, "KittyAdminTest.sol:KittyAdminTest"));
+        vm.prank(contractOwner);
+        kittyAdmin = new KittyAdminTest();
     }
 
     // init
 
     function test_init_ShouldBeCreated() public {
-        address instance = deploy(contractOwner, "KittyAdmin.sol:KittyAdmin");
+        vm.prank(contractOwner);
+        address instance = address(new KittyAdmin());
         assertGt(instance.code.length, 0);
     }
 
@@ -50,7 +52,7 @@ contract KittyAdminTests is KittyTestBase {
 
     function test_addKittyCreator_ShouldEmitAKittyCreatorAddedEvent() public {
         vm.expectEmit(address(kittyAdmin));
-        emit IKittyAdmin.KittyCreatorAdded(testCreator);
+        emit KittyAdmin.KittyCreatorAdded(testCreator);
 
         vm.prank(contractOwner);
         kittyAdmin.addKittyCreator(testCreator);
@@ -94,7 +96,7 @@ contract KittyAdminTests is KittyTestBase {
     function test_removeKittyCreator_ShouldEmitAKittyCreatorRemovedEvent() public {
         addTestCreator();
         vm.expectEmit(address(kittyAdmin));
-        emit IKittyAdmin.KittyCreatorRemoved(testCreator);
+        emit KittyAdmin.KittyCreatorRemoved(testCreator);
 
         vm.prank(contractOwner);
         kittyAdmin.removeKittyCreator(testCreator);

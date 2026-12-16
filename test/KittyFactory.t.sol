@@ -1,18 +1,18 @@
 // SPDX-License-Identifier: ISC
-pragma solidity ^0.8.24;
+pragma solidity ^0.8.39;
 
 import {Vm} from "forge-std/Vm.sol";
 
 import {KittyTestBase} from "./KittyTestBase.sol";
-import {IKittyContract, IKittyFactory} from "./interfaces/IKittyFactory.sol";
-import {ITestKittyFactory} from "./interfaces/ITestHelpers.sol";
+import {KittyFactory} from "../contracts/KittyFactory.sol";
+import {TestKittyFactory} from "../contracts/test/TestKittyFactory.sol";
 
 /**
  * Port of test/kittyfactorytest.js. Test names follow `describe` / `it`; each case of a
  * JS `forEach` table is its own test function calling a shared helper.
  */
 contract KittyFactoryTests is KittyTestBase {
-    ITestKittyFactory internal kittyFactory;
+    TestKittyFactory internal kittyFactory;
     address internal kittyOwner;
     address internal testAccount;
     KittyData internal dad;
@@ -25,7 +25,8 @@ contract KittyFactoryTests is KittyTestBase {
 
     function setUp() public {
         vm.warp(START_TIME);
-        kittyFactory = ITestKittyFactory(deploy(contractOwner, "TestKittyFactory.sol:TestKittyFactory"));
+        vm.prank(contractOwner);
+        kittyFactory = new TestKittyFactory();
         kittyOwner = account1;
         testAccount = account2;
         dad = KittyData({
@@ -49,7 +50,8 @@ contract KittyFactoryTests is KittyTestBase {
     }
 
     function test_ShouldBeCreated() public {
-        address instance = deploy(contractOwner, "KittyFactory.sol:KittyFactory");
+        vm.prank(contractOwner);
+        address instance = address(new KittyFactory());
         assertGt(instance.code.length, 0);
     }
 
@@ -91,7 +93,7 @@ contract KittyFactoryTests is KittyTestBase {
     function recordedBirth() internal view returns (BirthEvent memory birth) {
         Vm.Log[] memory logs = vm.getRecordedLogs();
         for (uint256 i = 0; i < logs.length; i++) {
-            if (logs[i].emitter == address(kittyFactory) && logs[i].topics[0] == IKittyFactory.Birth.selector) {
+            if (logs[i].emitter == address(kittyFactory) && logs[i].topics[0] == KittyFactory.Birth.selector) {
                 (birth.owner, birth.kittyId, birth.mumId, birth.dadId, birth.genes) =
                     abi.decode(logs[i].data, (address, uint256, uint256, uint256, uint256));
                 return birth;
@@ -142,7 +144,7 @@ contract KittyFactoryTests is KittyTestBase {
         kittyFactory.addKittyCreator(testKittyCreator);
 
         vm.expectEmit(address(kittyFactory));
-        emit IKittyFactory.Birth(testKittyCreator, 1, 0, 0, GEN0_GENES);
+        emit KittyFactory.Birth(testKittyCreator, 1, 0, 0, GEN0_GENES);
         addGen0Kitty(GEN0_GENES, testKittyCreator);
     }
 
@@ -514,7 +516,7 @@ contract KittyFactoryTests is KittyTestBase {
 
     function test_sireApproval_ShouldNotRevertIfTheSenderDoesNotOwnDadIdButIsApproved() public {
         createSireApprovalParents();
-        setOperator(IKittyContract(address(kittyFactory)), dad.owner, mum.owner, true);
+        setOperator(kittyFactory, dad.owner, mum.owner, true);
 
         vm.prank(mum.owner);
         kittyFactory.sireApprove(dad.kittyId, mum.kittyId, true);

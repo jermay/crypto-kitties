@@ -1,6 +1,4 @@
 # Foundry config (#102). Contracts in contracts/, tests in test/, deploy/seed scripts in scripts/.
-# The tests and scripts still deploy the contracts from their artifacts and call them through the
-# interfaces in test/interfaces/ (from when the contracts were Solidity 0.5).
 # Run the tools via npm: `npm run forge -- build`, `npm run forge -- test`.
 [profile.default]
 src = "contracts"
