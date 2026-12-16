@@ -1,10 +1,12 @@
-pragma solidity >=0.5.0 <0.6.0;
+// SPDX-License-Identifier: ISC
+pragma solidity ^0.8.39;
 
 import "./SafeMath.sol";
 import "./KittyContract.sol";
 import "./KittyAdmin.sol";
 
 contract KittyFactory is KittyContract, KittyAdmin {
+    using SafeMath for uint256;
     using SafeMath32 for uint32;
     using SafeMath16 for uint16;
 
@@ -105,15 +107,16 @@ contract KittyFactory is KittyContract, KittyAdmin {
 
         Kitty memory kitty = Kitty({
             genes: _genes,
-            birthTime: uint64(now),
-            cooldownEndTime: uint64(now),
+            birthTime: uint64(block.timestamp),
+            cooldownEndTime: uint64(block.timestamp),
             mumId: uint32(_mumId),
             dadId: uint32(_dadId),
             generation: uint16(_generation),
             cooldownIndex: cooldown
         });
 
-        uint256 newKittenId = kitties.push(kitty) - 1;
+        kitties.push(kitty);
+        uint256 newKittenId = kitties.length - 1;
         emit Birth(_owner, newKittenId, _mumId, _dadId, _genes);
 
         _transfer(address(0), _owner, newKittenId);
@@ -141,7 +144,7 @@ contract KittyFactory is KittyContract, KittyAdmin {
         _sireApprove(_mumId, _dadId, false);
 
         // get kitten attributes
-        uint256 newDna = _mixDna(dad.genes, mum.genes, now);
+        uint256 newDna = _mixDna(dad.genes, mum.genes, block.timestamp);
         uint256 newGeneration = _getKittenGeneration(dad, mum);
 
         return _createKitty(_mumId, _dadId, newGeneration, newDna, msg.sender);
@@ -166,12 +169,12 @@ contract KittyFactory is KittyContract, KittyAdmin {
     }
 
     function readyToBreed(uint256 _kittyId) public view returns (bool) {
-        return kitties[_kittyId].cooldownEndTime <= now;
+        return kitties[_kittyId].cooldownEndTime <= block.timestamp;
     }
 
     function _setBreedCooldownEnd(Kitty storage _kitty) internal {
         _kitty.cooldownEndTime = uint64(
-            now.add(cooldowns[_kitty.cooldownIndex])
+            block.timestamp.add(cooldowns[_kitty.cooldownIndex])
         );
     }
 

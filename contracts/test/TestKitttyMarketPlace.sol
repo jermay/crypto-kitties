@@ -1,9 +1,9 @@
-pragma solidity ^0.5.12;
+// SPDX-License-Identifier: ISC
+pragma solidity ^0.8.39;
 import "../KittyMarketPlace.sol";
 
 contract TestKittyMarketPlace is KittyMarketPlace {
     constructor(address _kittyContractAddress)
-        public
         KittyMarketPlace(_kittyContractAddress)
     {}
 
@@ -26,7 +26,8 @@ contract TestKittyMarketPlace is KittyMarketPlace {
             _isSireOffer,
             _active
         );
-        uint256 index = offers.push(newOffer) - 1;
+        offers.push(newOffer);
+        uint256 index = offers.length - 1;
         offers[index].index = index;
 
         tokenIdToOffer[_tokenId] = offers[index];

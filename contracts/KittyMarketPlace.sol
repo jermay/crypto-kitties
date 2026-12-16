@@ -1,4 +1,5 @@
-pragma solidity ^0.5.12;
+// SPDX-License-Identifier: ISC
+pragma solidity ^0.8.39;
 
 import "./Ownable.sol";
 import "./KittyFactory.sol";
@@ -19,7 +20,7 @@ contract KittyMarketPlace is Ownable, IKittyMarketPlace {
     Offer[] offers;
     mapping(uint256 => Offer) tokenIdToOffer;
 
-    constructor(address _kittyContractAddress) public {
+    constructor(address _kittyContractAddress) {
         setKittyContract(_kittyContractAddress);
     }
 
@@ -167,7 +168,7 @@ contract KittyMarketPlace is Ownable, IKittyMarketPlace {
         bool isSireOffer
     ) internal {
         Offer memory newOffer = Offer(
-            msg.sender,
+            payable(msg.sender),
             _price,
             offers.length,
             _tokenId,

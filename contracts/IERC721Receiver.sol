@@ -1,4 +1,5 @@
-pragma solidity ^0.5.12;
+// SPDX-License-Identifier: ISC
+pragma solidity ^0.8.39;
 
 interface IERC721Receiver {
     function onERC721Received(

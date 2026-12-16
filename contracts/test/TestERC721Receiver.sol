@@ -1,4 +1,5 @@
-pragma solidity ^0.5.12;
+// SPDX-License-Identifier: ISC
+pragma solidity ^0.8.39;
 import "../IERC721Receiver.sol";
 
 contract TestERC721Receiver is IERC721Receiver {

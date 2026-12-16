@@ -1,4 +1,5 @@
-pragma solidity ^0.5.12;
+// SPDX-License-Identifier: ISC
+pragma solidity ^0.8.39;
 import "./SafeMath.sol";
 import "./IERC721.sol";
 import "./IERC721Receiver.sol";
@@ -31,7 +32,7 @@ contract KittyContract is IERC721 {
     mapping(uint256 => address) public kittyToApproved;
     mapping(address => mapping(address => bool)) private _operatorApprovals;
 
-    constructor() public {
+    constructor() {
         kitties.push(
             Kitty({
                 genes: 0,

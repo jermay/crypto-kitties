@@ -1,4 +1,5 @@
-pragma solidity >=0.5.0 <0.6.0;
+// SPDX-License-Identifier: ISC
+pragma solidity ^0.8.39;
 import "./Ownable.sol";
 
 contract KittyAdmin is Ownable {
@@ -8,7 +9,7 @@ contract KittyAdmin is Ownable {
     event KittyCreatorAdded(address creator);
     event KittyCreatorRemoved(address creator);
 
-    constructor() public {
+    constructor() {
         // placeholder to reserve ID zero as an invalid value
         _addKittyCreator(address(0));
 
