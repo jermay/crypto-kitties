@@ -158,6 +158,14 @@ export default function BreedPage() {
       );
       break;
 
+    case BreedProgress.BREEDING:
+      instructionContent = (
+        <Button className="mt-2" disabled>
+          Breeding...
+        </Button>
+      );
+      break;
+
     case BreedProgress.BIRTH:
       instructionContent = (
         <div>

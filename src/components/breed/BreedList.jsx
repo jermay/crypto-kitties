@@ -11,7 +11,7 @@ import CatBox from '../cat/CatBox';
 import { CatModel } from '../js/catFactory';
 import { selectKittyById } from '../cat/catSlice';
 import { MediumCatContainer } from '../cat/CatBoxContainers';
-import { ParentType } from './breedSlice';
+import { BreedProgress, ParentType } from './breedSlice';
 import { selectOfferByKittyId } from '../market/offerSlice';
 
 export const BreedListType = {
@@ -76,6 +76,9 @@ export default function BreedList(props) {
     return () => clearInterval(timer);
   }, [isOnCoolDown, onCooldown, model]);
 
+  // the parents can't change while a kitten is on its way
+  const breeding = useSelector((state) => state.breed.progress === BreedProgress.BREEDING);
+
   const readyStatus = {
     isReady: false,
     msg: '',
@@ -126,7 +129,7 @@ export default function BreedList(props) {
         <Button
           variant="info"
           size="sm"
-          disabled={!readyStatus.isReady || isSireList()}
+          disabled={!readyStatus.isReady || isSireList() || breeding}
           onClick={() => handleOnSetParent(
             model.kitty,
             ParentType.MUM
@@ -137,7 +140,7 @@ export default function BreedList(props) {
         <Button
           variant="info"
           size="sm"
-          disabled={!readyStatus.isReady}
+          disabled={!readyStatus.isReady || breeding}
           onClick={() => handleOnSetParent(
             model.kitty,
             isSireList() ? ParentType.SIRE : ParentType.DAD
