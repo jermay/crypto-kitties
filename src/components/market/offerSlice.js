@@ -44,7 +44,7 @@ export const buyKitty = createTransactionThunk(
 );
 
 export const sireKitty = createTransactionThunk(
-  'offer/sireKitty',
+  'offers/sireKitty',
   async ({ kittyId, price, }) => Service.market.setSireOffer(kittyId, price)
 );
 
