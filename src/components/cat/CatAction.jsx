@@ -10,6 +10,7 @@ import { useDispatch, useSelector } from 'react-redux';
 
 import { selectOfferByKittyId } from '../market/offerSlice';
 import { sireOfferSelected } from '../breed/breedSlice';
+import { selectTransactionInFlight } from '../transaction/transactionSlice';
 
 const SELL_STATUS = {
   notForSale: 'Not For Sale',
@@ -48,6 +49,7 @@ export default function CatAction(props) {
 
   const user = useSelector((state) => state.wallet.account);
   const offer = useSelector((state) => selectOfferByKittyId(state, kittyId));
+  const transactionInFlight = useSelector(selectTransactionInFlight);
   const [sellStatus, setSellStatus] = useState(SELL_STATUS.notForSale);
   const [message, setMessage] = useState(emptyMessage);
 
@@ -92,7 +94,7 @@ export default function CatAction(props) {
           </InputGroup>
           <InputGroup.Append>
             <InputGroup.Text>ETH</InputGroup.Text>
-            <Button type="submit">
+            <Button type="submit" disabled={transactionInFlight}>
               {`${btnText} Kitty`}
             </Button>
             <Button
@@ -129,6 +131,7 @@ export default function CatAction(props) {
               variant="primary"
               className="ml-2"
               onClick={handleBuyOfferClicked}
+              disabled={transactionInFlight}
             >
               Buy
             </Button>
@@ -140,6 +143,7 @@ export default function CatAction(props) {
             variant="primary"
             className="ml-2"
             onClick={handleCancelOffer}
+            disabled={transactionInFlight}
           >
             Cancel
           </Button>

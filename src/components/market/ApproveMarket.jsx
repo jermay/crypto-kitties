@@ -1,9 +1,10 @@
 import React from 'react';
 import { Alert, Button, Col } from 'react-bootstrap';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import styled from 'styled-components';
 import PropTypes from 'prop-types';
 import { approveMarket } from '../wallet/walletSlice';
+import { selectTransactionInFlight } from '../transaction/transactionSlice';
 
 const KittyAlert = styled(Alert)`
   width: 19rem;
@@ -18,6 +19,7 @@ export default function ApproveMarket({
   show = true, message = SELL_MESSAGE, handleApproveCancel,
 }) {
   const dispatch = useDispatch();
+  const transactionInFlight = useSelector(selectTransactionInFlight);
 
   if (!show) {
     return null;
@@ -32,7 +34,7 @@ export default function ApproveMarket({
       >
         {message}
       </KittyAlert>
-      <Button onClick={onApproveClicked}>
+      <Button onClick={onApproveClicked} disabled={transactionInFlight}>
         YES. It&apos;s OK. You are approved!
       </Button>
       <Button
