@@ -44,7 +44,7 @@ export const buyKitty = createTransactionThunk(
 );
 
 export const sireKitty = createTransactionThunk(
-  'offer/sireKitty',
+  'offers/sireKitty',
   async ({ kittyId, price, }) => Service.market.setSireOffer(kittyId, price)
 );
 
@@ -87,8 +87,8 @@ const offerSlice = createSlice({
       state.error = null;
     },
   },
-  extraReducers: {
-    [getOffers.fulfilled]: offerAdapter.setAll,
+  extraReducers: (builder) => {
+    builder.addCase(getOffers.fulfilled, offerAdapter.setAll);
   },
 });
 

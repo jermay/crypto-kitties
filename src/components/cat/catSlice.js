@@ -90,20 +90,17 @@ const catSlice = createSlice({
       state.error = null;
     },
   },
-  extraReducers: {
-    [getKitties.fulfilled]: catAdapter.setAll,
-
-    [fetchKitty.fulfilled]: catAdapter.upsertOne,
-
-    [fetchKittiesForIds.fulfilled]: catAdapter.upsertMany,
-
-    [getGen0KittyCount.fulfilled]: (state, action) => {
-      state.genZeroCount = action.payload;
-    },
-
-    [getGen0KittyLimit.fulfilled]: (state, action) => {
-      state.genZeroLimit = action.payload;
-    },
+  extraReducers: (builder) => {
+    builder
+      .addCase(getKitties.fulfilled, catAdapter.setAll)
+      .addCase(fetchKitty.fulfilled, catAdapter.upsertOne)
+      .addCase(fetchKittiesForIds.fulfilled, catAdapter.upsertMany)
+      .addCase(getGen0KittyCount.fulfilled, (state, action) => {
+        state.genZeroCount = action.payload;
+      })
+      .addCase(getGen0KittyLimit.fulfilled, (state, action) => {
+        state.genZeroLimit = action.payload;
+      });
   },
 });
 

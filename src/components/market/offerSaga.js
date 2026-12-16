@@ -26,17 +26,17 @@ export const buyOffer = createAction('offers/buy');
 export const cancelOffer = createAction('offers/cancel');
 
 
-function offerRejectedActionMatcher(action) {
-  const match = action.type.match(/offers\/.*\/rejected/);
-  return Boolean(match);
-}
-
-function* dispatchAlertOnEventMatch(_tokenId, transType) {
+/**
+ * Shows the market event of a buy / cancel once it arrives, unless its transaction fails.
+ * @param {object} thunk the transaction's thunk (buyKitty / removeOffer): stop on its rejection
+ *  (only one transaction runs at a time, so its rejection is this request's)
+ */
+function* dispatchAlertOnEventMatch(_tokenId, transType, thunk) {
   let matchingEvent;
   do {
     const result = yield race({
       eventAction: take(marketEvent),
-      rejected: take(offerRejectedActionMatcher),
+      rejected: take(thunk.rejected),
     });
 
     if (result.rejected) {
@@ -141,7 +141,7 @@ function* watchMarketChannel() {
       // broadcast event
       yield put(marketEvent(eventData));
     } catch (err) {
-      onOfferError(err);
+      yield call(onOfferError, err);
     }
   }
 }
@@ -151,12 +151,13 @@ function* onCancelOffer(tokenId) {
     yield fork(
       dispatchAlertOnEventMatch,
       tokenId,
-      MarketTransType.offerCancelled
+      MarketTransType.offerCancelled,
+      removeOffer
     );
 
     yield put(removeOffer({ kittyId: tokenId, }));
   } catch (err) {
-    onOfferError(err);
+    yield call(onOfferError, err);
   }
 }
 
@@ -165,12 +166,13 @@ function* onBuyOffer(offer) {
     yield fork(
       dispatchAlertOnEventMatch,
       offer.tokenId,
-      MarketTransType.sellOfferPurchased
+      MarketTransType.sellOfferPurchased,
+      buyKitty
     );
 
     yield put(buyKitty({ offer, }));
   } catch (err) {
-    onOfferError(err);
+    yield call(onOfferError, err);
   }
 }
 

@@ -30,19 +30,18 @@ const kittyCreatorSlice = createSlice({
     kittyCreatorAdded: kittyCreatorAdapter.addOne,
     kittyCreatorRemoved: kittyCreatorAdapter.removeOne,
   },
-  extraReducers: {
-    [fetchAllKittyCreators.fulfilled]: kittyCreatorAdapter.setAll,
-
-    [addKittyCreator.fulfilled]: (state, action) => {
-      // remove checksum capitalization for comparison consistancy
-      const toAdd = action.meta.arg.toLowerCase();
-      kittyCreatorAdapter.addOne(state, toAdd);
-    },
-
-    [removeKittyCreator.fulfilled]: (state, action) => {
-      const toRemove = action.meta.arg;
-      kittyCreatorAdapter.removeOne(state, toRemove);
-    },
+  extraReducers: (builder) => {
+    builder
+      .addCase(fetchAllKittyCreators.fulfilled, kittyCreatorAdapter.setAll)
+      .addCase(addKittyCreator.fulfilled, (state, action) => {
+        // remove checksum capitalization for comparison consistancy
+        const toAdd = action.meta.arg.toLowerCase();
+        kittyCreatorAdapter.addOne(state, toAdd);
+      })
+      .addCase(removeKittyCreator.fulfilled, (state, action) => {
+        const toRemove = action.meta.arg;
+        kittyCreatorAdapter.removeOne(state, toRemove);
+      });
   },
 });
 
