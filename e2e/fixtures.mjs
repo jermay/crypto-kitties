@@ -125,7 +125,17 @@ export const test = base.extend({
     // normally, and moves forward together with the chain (advanceTime).
     const latest = await rpc('eth_getBlockByNumber', ['latest', false]);
     await page.clock.install({ time: Number(latest.timestamp) * 1000, });
+
+    // the app must not log warnings or errors (deprecations, React warnings, uncaught errors)
+    const problems = [];
+    page.on('console', (msg) => {
+      if (['warning', 'error'].includes(msg.type())) problems.push(`console.${msg.type()}: ${msg.text()}`);
+    });
+    page.on('pageerror', (err) => problems.push(`uncaught: ${err.message}`));
+
     await use(page);
+
+    expect(problems, 'browser console warnings / errors').toEqual([]);
   },
 
   /**

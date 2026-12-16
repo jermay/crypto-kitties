@@ -96,23 +96,21 @@ const walletSlice = createSlice({
       console.error('wallet error: ', action.payload);
     },
   },
-  extraReducers: {
-    [approveMarket.fulfilled]: (state) => {
-      state.isApproved = true;
-    },
-
-    [connectWallet.fulfilled]: (state, action) => {
-      state.isConnected = true;
-      state.account = action.payload;
-    },
-
-    [fetchWeb3ProviderIsAvailable.fulfilled]: (state, action) => {
-      state.web3ProviderAvailable = action.payload;
-    },
-    [fetchWeb3ProviderIsAvailable.rejected]: (state) => {
-      state.web3ProviderAvailable = false;
-    },
-
+  extraReducers: (builder) => {
+    builder
+      .addCase(approveMarket.fulfilled, (state) => {
+        state.isApproved = true;
+      })
+      .addCase(connectWallet.fulfilled, (state, action) => {
+        state.isConnected = true;
+        state.account = action.payload;
+      })
+      .addCase(fetchWeb3ProviderIsAvailable.fulfilled, (state, action) => {
+        state.web3ProviderAvailable = action.payload;
+      })
+      .addCase(fetchWeb3ProviderIsAvailable.rejected, (state) => {
+        state.web3ProviderAvailable = false;
+      });
   },
 });
 

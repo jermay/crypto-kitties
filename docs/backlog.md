@@ -33,5 +33,3 @@ Add rough ideas here; open an issue once one is clear enough to work on.
   so the breed page stays at READY with parents now on cooldown (the kitten does appear in My Kitties).
 - **Cat Factory: the design resets when leaving the page** (local component state), also while its create
   transaction is pending; the birth alert still shows the new kitten. Cosmetic.
-- **Redux Toolkit: `extraReducers` object notation is deprecated** (warning on every page load, removed in
-  RTK 2): switch catSlice, offerSlice, walletSlice, kittyCreatorSlice to the builder callback.

@@ -87,8 +87,8 @@ const offerSlice = createSlice({
       state.error = null;
     },
   },
-  extraReducers: {
-    [getOffers.fulfilled]: offerAdapter.setAll,
+  extraReducers: (builder) => {
+    builder.addCase(getOffers.fulfilled, offerAdapter.setAll);
   },
 });
 
