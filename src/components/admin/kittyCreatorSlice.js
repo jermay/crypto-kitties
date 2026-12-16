@@ -2,6 +2,7 @@ import {
   createAsyncThunk, createEntityAdapter, createSelector, createSlice
 } from '@reduxjs/toolkit';
 import Service from '../js/service';
+import { createTransactionThunk } from '../transaction/transactionSlice';
 
 const kittyCreatorAdapter = createEntityAdapter({
   selectId: (creator) => creator,
@@ -12,12 +13,12 @@ export const fetchAllKittyCreators = createAsyncThunk(
   () => Service.kitty.getAllKittyCreators()
 );
 
-export const addKittyCreator = createAsyncThunk(
+export const addKittyCreator = createTransactionThunk(
   'kittyCreators/addKittyCreator',
   (address) => Service.kitty.addKittyCreator(address)
 );
 
-export const removeKittyCreator = createAsyncThunk(
+export const removeKittyCreator = createTransactionThunk(
   'kittyCreators/removeKittyCreator',
   (address) => Service.kitty.removeKittyCreator(address)
 );

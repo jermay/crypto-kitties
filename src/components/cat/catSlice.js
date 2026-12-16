@@ -5,6 +5,7 @@ import {
 import { normalize, schema } from 'normalizr';
 
 import Service from '../js/service';
+import { createTransactionThunk } from '../transaction/transactionSlice';
 
 const catAdapter = createEntityAdapter({
   // sort by kittyId descending
@@ -42,7 +43,7 @@ export const fetchKittiesForIds = createAsyncThunk(
   async (kittyIds) => Service.kitty.getKittesForIds(kittyIds)
 );
 
-export const createGen0Kitty = createAsyncThunk(
+export const createGen0Kitty = createTransactionThunk(
   'kitties/createGen0Kitty',
   async (dna) => Service.kitty.createGen0Kitty(dna)
 );
@@ -57,7 +58,7 @@ export const getGen0KittyLimit = createAsyncThunk(
   async () => Service.kitty.getGen0Limit()
 );
 
-export const breedKitties = createAsyncThunk(
+export const breedKitties = createTransactionThunk(
   'kitties/breedKitties',
   ({ mumId, dadId, }) => Service.kitty.breed(mumId, dadId)
 );

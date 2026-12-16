@@ -6,6 +6,7 @@ import { normalize, schema } from 'normalizr';
 
 import { offerTypes } from '../js/kittyConstants';
 import Service from '../js/service';
+import { createTransactionThunk } from '../transaction/transactionSlice';
 
 
 const offerAdapter = createEntityAdapter({
@@ -32,27 +33,27 @@ export const getOffers = createAsyncThunk(
   }
 );
 
-export const sellKitty = createAsyncThunk(
+export const sellKitty = createTransactionThunk(
   'offers/sellKitty',
   async ({ kittyId, price, }) => Service.market.sellKitty(kittyId, price)
 );
 
-export const buyKitty = createAsyncThunk(
+export const buyKitty = createTransactionThunk(
   'offers/buyKitty',
   async ({ offer, }) => Service.market.buyKitty(offer)
 );
 
-export const sireKitty = createAsyncThunk(
+export const sireKitty = createTransactionThunk(
   'offer/sireKitty',
   async ({ kittyId, price, }) => Service.market.setSireOffer(kittyId, price)
 );
 
-export const buySireRites = createAsyncThunk(
+export const buySireRites = createTransactionThunk(
   'offers/buySireRites',
   async ({ offer, matronId, }) => Service.market.buySireRites(offer, matronId)
 );
 
-export const removeOffer = createAsyncThunk(
+export const removeOffer = createTransactionThunk(
   'offers/removeOffer',
   async ({ kittyId, }) => Service.market.removeOffer(kittyId)
 );
