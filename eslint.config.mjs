@@ -202,12 +202,13 @@ export default [
     },
   },
 
-  // Contract ABIs are pasted JSON from the contract build output (out/).
+  // Contract ABIs: JSON written by `npm run abi:export` from the contract build output (out/).
   {
     files: ['src/components/js/*abi.js'],
     rules: {
       '@stylistic/quotes': 'off',
       '@stylistic/quote-props': 'off',
+      '@stylistic/comma-dangle': 'off',
     },
   },
 
