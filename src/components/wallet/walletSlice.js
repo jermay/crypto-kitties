@@ -3,6 +3,7 @@ import {
   createEntityAdapter, createSlice, createAsyncThunk, createSelector,
 } from '@reduxjs/toolkit';
 import Service from '../js/service';
+import { createTransactionThunk } from '../transaction/transactionSlice';
 import { selectAllNetworks } from './networkSlice';
 
 
@@ -25,7 +26,7 @@ export const fetchWeb3ProviderIsAvailable = createAsyncThunk(
   () => Service.web3ProviderAvailable()
 );
 
-export const approveMarket = createAsyncThunk(
+export const approveMarket = createTransactionThunk(
   'wallet/approveMarket',
   () => Service.market.approve()
 );

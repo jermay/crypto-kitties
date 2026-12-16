@@ -16,6 +16,7 @@ import { approveParent, breed, sire } from './breedSaga';
 import { MediumCatContainer } from '../cat/CatBoxContainers';
 import ApproveMarket from '../market/ApproveMarket';
 import { selectIsApproved } from '../wallet/walletSlice';
+import { selectTransactionInFlight } from '../transaction/transactionSlice';
 
 const PlaceHolder = styled.div`
     color: white;
@@ -43,6 +44,7 @@ export default function BreedPage() {
 
   const wallet = useSelector((state) => state.wallet);
   const marketApproved = useSelector(selectIsApproved);
+  const transactionInFlight = useSelector(selectTransactionInFlight);
   const kittyList = useSelector((state) => selectKittyIdsByOwner(state, wallet.account));
   const sireList = useSelector((state) => selectSireOfferIdsForBreeding(state, wallet.account));
 
@@ -148,9 +150,18 @@ export default function BreedPage() {
         <Button
           className="mt-2"
           onClick={onBreedClicked}
+          disabled={transactionInFlight}
         >
           Give them some privacy
           {sireCostTxt}
+        </Button>
+      );
+      break;
+
+    case BreedProgress.BREEDING:
+      instructionContent = (
+        <Button className="mt-2" disabled>
+          Breeding...
         </Button>
       );
       break;

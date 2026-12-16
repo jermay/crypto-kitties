@@ -3,6 +3,7 @@ import { Button, Form } from 'react-bootstrap';
 import { useDispatch, useSelector } from 'react-redux';
 import styled from 'styled-components';
 import { addKittyCreator, removeKittyCreator, selectAllKittyCreators } from './kittyCreatorSlice';
+import { selectTransactionInFlight } from '../transaction/transactionSlice';
 
 const Address = styled.div`
   padding: 0.25rem;
@@ -11,6 +12,7 @@ const Address = styled.div`
 export default function AdminPage() {
   const dispatch = useDispatch();
   const kittyCreators = useSelector(selectAllKittyCreators);
+  const transactionInFlight = useSelector(selectTransactionInFlight);
   const [newCreator, setNewCreator] = useState('');
 
   const onRemoveCreatorClicked = (address) => {
@@ -25,6 +27,7 @@ export default function AdminPage() {
         size="sm"
         className="ml-auto"
         onClick={() => onRemoveCreatorClicked(c)}
+        disabled={transactionInFlight}
       >
         X
       </Button>
@@ -51,7 +54,7 @@ export default function AdminPage() {
             placeholder="Kitty Creator address"
             onChange={onCreatorChanged}
           />
-          <Button type="submit">
+          <Button type="submit" disabled={transactionInFlight}>
             Add
           </Button>
         </Form.Group>

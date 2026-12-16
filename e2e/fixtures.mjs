@@ -14,7 +14,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { test as base, expect } from '@playwright/test';
-import { createPublicClient, http } from 'viem';
+import { createPublicClient, encodeFunctionData, http } from 'viem';
 
 import {
   ACCOUNTS, ADDRESSES_FILE, CHAIN_ID, RPC_URL, repoRoot, rpc,
@@ -27,12 +27,14 @@ function artifactAbi(name) {
 
 /**
  * The injected provider. Runs in the browser, so it can only use what is passed in.
- * window.e2eWallet.switchAccount(address) changes the account like a wallet would.
+ * window.e2eWallet.switchAccount(address) changes the account like a wallet would;
+ * window.e2eWallet.rejectNextTransaction() makes the next transaction fail as if rejected.
  */
 function installProvider({ rpcUrl, account, }) {
   const listeners = {};
   let current = account;
   let connected = false;
+  let rejectNext = false;
   let nextId = 1;
 
   const emit = (event, value) => (listeners[event] || []).forEach((fn) => fn(value));
@@ -62,6 +64,13 @@ function installProvider({ rpcUrl, account, }) {
           return [current];
         case 'eth_accounts':
           return connected ? [current] : [];
+        case 'eth_sendTransaction':
+          if (rejectNext) {
+            // like the user clicking Reject in the wallet (EIP-1193 code 4001)
+            rejectNext = false;
+            throw Object.assign(new Error('User rejected the request.'), { code: 4001, });
+          }
+          return send(method, params);
         default:
           return send(method, params);
       }
@@ -83,6 +92,9 @@ function installProvider({ rpcUrl, account, }) {
     switchAccount(address) {
       current = address;
       emit('accountsChanged', [address]);
+    },
+    rejectNextTransaction() {
+      rejectNext = true;
     },
   };
 }
@@ -119,17 +131,35 @@ export const test = base.extend({
   /**
    * The test chain, to check what the UI did:
    * `rpc`, `balance(address)`, `kitty(fn, args)` / `market(fn, args)` (view calls, viem values).
+   * To act as another user, outside the app: `sendMarket(from, fn, args)` sends a transaction,
+   * `inOneBlock(fn)` mines everything `fn` sends in a single block.
    */
   chain: async ({ contracts, }, use) => {
     const client = createPublicClient({ transport: http(RPC_URL), });
+    const kittyAbi = artifactAbi('KittyFactory');
+    const marketAbi = artifactAbi('KittyMarketPlace');
     const read = (address, abi) => (functionName, args = []) => client.readContract({
       address, abi, functionName, args,
     });
     await use({
       rpc,
       balance: (address) => client.getBalance({ address, }),
-      kitty: read(contracts.kitty, artifactAbi('KittyFactory')),
-      market: read(contracts.market, artifactAbi('KittyMarketPlace')),
+      kitty: read(contracts.kitty, kittyAbi),
+      market: read(contracts.market, marketAbi),
+      sendMarket: (from, functionName, args = []) => rpc('eth_sendTransaction', [{
+        from,
+        to: contracts.market,
+        data: encodeFunctionData({ abi: marketAbi, functionName, args, }),
+      }]),
+      async inOneBlock(fn) {
+        await rpc('evm_setAutomine', [false]);
+        try {
+          await fn();
+          await rpc('evm_mine');
+        } finally {
+          await rpc('evm_setAutomine', [true]);
+        }
+      },
     });
   },
 
@@ -153,6 +183,10 @@ export const test = base.extend({
       },
       async switchAccount(address) {
         await page.evaluate((a) => window.e2eWallet.switchAccount(a), address);
+      },
+      /** The next transaction fails as if the user rejected it in the wallet. */
+      async rejectNextTransaction() {
+        await page.evaluate(() => window.e2eWallet.rejectNextTransaction());
       },
     });
   },

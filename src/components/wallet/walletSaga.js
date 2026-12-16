@@ -1,10 +1,11 @@
-import { createAction } from '@reduxjs/toolkit';
-import { eventChannel } from 'redux-saga';
+import { createAction, isRejected } from '@reduxjs/toolkit';
+import { buffers, eventChannel } from 'redux-saga';
 import {
   take, call, put, all, select, race
 } from 'redux-saga/effects';
 
 import Service from '../js/service';
+import { TransactionTimeoutError } from '../js/contractClient';
 import {
   clearKitties, fetchKittiesForIds, getGen0KittyCount, getGen0KittyLimit,
   getKitties
@@ -191,7 +192,7 @@ function createAccountChangedChannel() {
 
     return () => window.ethereum
       .off('accountsChanged', emitAccount);
-  });
+  }, buffers.expanding());
 }
 
 /**
@@ -235,6 +236,32 @@ function* watchForAccountChange() {
   }
 }
 
+const isTransactionTimeout = (action) => isRejected(action)
+  && action.error.name === new TransactionTimeoutError().name;
+
+/**
+ * After a transaction timed out the app no longer knows what happened to it:
+ * reload the account's state like after an account change. (If it is mined later,
+ * the contract events update the app.)
+ */
+function* watchForTransactionTimeout() {
+  while (true) {
+    yield take(isTransactionTimeout);
+    try {
+      const account = yield select(selectUser);
+      const {
+        isOwner, isApproved, isKittyCreator,
+      } = yield call(onAccountOrNetworkChange);
+
+      yield put(updateAccountNetwork(
+        account, null, isOwner, isApproved, isKittyCreator
+      ));
+    } catch (error) {
+      yield put(walletError(error));
+    }
+  }
+}
+
 /**
  * Creates a ReduxSaga channel to listen for
  * changes to the connected wallet network (i.e. the local chain)
@@ -251,7 +278,7 @@ function createNetworkChangedChannel() {
 
     return () => window.ethereum
       .off('chainChanged', emitNetwork);
-  });
+  }, buffers.expanding());
 }
 
 /**
@@ -305,6 +332,7 @@ export function* walletSaga() {
     detectWeb3Provider(),
     watchForNetworkChange(),
     watchForAccountChange(),
+    watchForTransactionTimeout(),
     watchForKittyCreatorchange(),
     onConnectWallet(),
   ]);

@@ -8,7 +8,14 @@ const transStatusSlice = createSlice({
   initialState: transStatusAdapter.getInitialState(),
   reducers: {
     newTransaction: {
-      reducer: transStatusAdapter.addOne,
+      // the toasts share one spot: a new one replaces those that have finished (e.g. a failure)
+      reducer: (state, action) => {
+        const finished = Object.values(state.entities)
+          .filter((trans) => trans.status !== RequestStatus.loading)
+          .map((trans) => trans.id);
+        transStatusAdapter.removeMany(state, finished);
+        transStatusAdapter.addOne(state, action);
+      },
       prepare: (id, message) => ({
         payload: {
           id,

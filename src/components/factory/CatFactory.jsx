@@ -11,6 +11,7 @@ import CatBox from '../cat/CatBox';
 import BirthAlert from './BirthAlert';
 import { createGen0Kitty, selectKittyById, newKittenIdClear } from '../cat/catSlice';
 import GenZeroCounter from '../cat/GenZeroCounter';
+import { selectTransactionInFlight } from '../transaction/transactionSlice';
 
 const initialCatModel = new CatModel();
 
@@ -20,6 +21,7 @@ export default function CatFactory() {
 
   const [cat, setCat] = useState({ model: initialCatModel, });
   const kitten = useSelector((state) => selectKittyById(state, state.kitties.newKittenId));
+  const transactionInFlight = useSelector(selectTransactionInFlight);
 
 
   const handleDnaChange = (event) => {
@@ -113,6 +115,7 @@ export default function CatFactory() {
               variant="warning"
               className="m-2"
               onClick={handleCreateKitty}
+              disabled={transactionInFlight}
             >
               Create Kitty
             </Button>

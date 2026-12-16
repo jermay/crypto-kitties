@@ -1,5 +1,5 @@
 import { createAction } from '@reduxjs/toolkit';
-import { eventChannel } from 'redux-saga';
+import { buffers, eventChannel } from 'redux-saga';
 import {
   call, put, take, all, fork, race
 } from 'redux-saga/effects';
@@ -68,6 +68,8 @@ function* onOfferError(err) {
   yield put(offerError(err.message));
 }
 
+// Event channels need a buffer: the default drops events that arrive while the saga is still
+// handling the previous one (e.g. several offers created in one block, #63).
 function createMarketEventChannel() {
   return eventChannel((emitter) => {
     const onEvent = (e) => {
@@ -78,7 +80,7 @@ function createMarketEventChannel() {
     Service.market.subscribe(onEvent);
 
     return () => Service.market.unsubscribe(onEvent);
-  });
+  }, buffers.expanding());
 }
 
 function* onMarketEvent(eventData) {
