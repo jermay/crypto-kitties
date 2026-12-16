@@ -2,6 +2,7 @@ import {
   BaseError,
   ContractFunctionRevertedError,
   UserRejectedRequestError,
+  WaitForTransactionReceiptTimeoutError,
   decodeErrorResult,
 } from 'viem';
 
@@ -14,6 +15,22 @@ const ERROR_STRING_SELECTOR = '0x08c379a0';
  * between estimation and mining. Without a margin some transactions ran out of gas.
  */
 const GAS_MARGIN_PERCENT = 125n;
+
+/**
+ * How long to wait for a sent transaction to be mined. A transaction can hang (e.g. a gas price
+ * too low on a testnet); giving up keeps the app usable (#63). The transaction itself is not
+ * cancelled: it may still be mined later.
+ */
+export const TRANSACTION_TIMEOUT_MS = 2 * 60 * 1000;
+
+/** Thrown when a sent transaction is not mined within TRANSACTION_TIMEOUT_MS. */
+export class TransactionTimeoutError extends Error {
+  constructor() {
+    super('The transaction is taking longer than expected. It may still go through: '
+      + 'check your wallet.');
+    this.name = 'TransactionTimeoutError';
+  }
+}
 
 /**
  * Converts viem results to the shapes web3.js 1.x returned, which the rest of
@@ -187,12 +204,17 @@ export default class ContractClient {
         // the contracts on supported chains
         chain: null,
       });
-      const receipt = await this.publicClient.waitForTransactionReceipt({ hash, });
+      const receipt = await this.publicClient.waitForTransactionReceipt({
+        hash, timeout: TRANSACTION_TIMEOUT_MS,
+      });
       if (receipt.status !== 'success') {
         throw new Error(`Transaction ${hash} reverted`);
       }
       return receipt;
     } catch (err) {
+      if (err instanceof WaitForTransactionReceiptTimeoutError) {
+        throw new TransactionTimeoutError();
+      }
       throw toFriendlyError(err);
     }
   };
