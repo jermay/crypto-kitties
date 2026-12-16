@@ -1,12 +1,9 @@
 // SPDX-License-Identifier: ISC
 pragma solidity ^0.8.39;
-import "./SafeMath.sol";
 import "./IERC721.sol";
 import "./IERC721Receiver.sol";
 
 contract KittyContract is IERC721 {
-    using SafeMath for uint256;
-
     struct Kitty {
         uint256 genes;
         uint64 birthTime;
@@ -203,10 +200,10 @@ contract KittyContract is IERC721 {
         delete kittyToApproved[_tokenId];
 
         //update token counts
-        ownerKittyCount[_to] = ownerKittyCount[_to].add(1);
+        ownerKittyCount[_to] += 1;
 
         if (_from != address(0)) {
-            ownerKittyCount[_from] = ownerKittyCount[_from].sub(1);
+            ownerKittyCount[_from] -= 1;
         }
 
         // emit Transfer event

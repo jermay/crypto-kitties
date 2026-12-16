@@ -1,15 +1,10 @@
 // SPDX-License-Identifier: ISC
 pragma solidity ^0.8.39;
 
-import "./SafeMath.sol";
 import "./KittyContract.sol";
 import "./KittyAdmin.sol";
 
 contract KittyFactory is KittyContract, KittyAdmin {
-    using SafeMath for uint256;
-    using SafeMath32 for uint32;
-    using SafeMath16 for uint16;
-
     uint256 public constant CREATION_LIMIT_GEN0 = 65535;
     uint256 public constant NUM_CATTRIBUTES = 10;
     uint256 public constant DNA_LENGTH = 16;
@@ -60,9 +55,9 @@ contract KittyFactory is KittyContract, KittyAdmin {
         while (count < ownerCount && i < kitties.length) {
             if (kittyToOwner[i] == _owner) {
                 ids[count] = i;
-                count = count.add(1);
+                count += 1;
             }
-            i = i.add(1);
+            i += 1;
         }
 
         // the stored count can be higher than the kitties found (the old transfer
@@ -87,7 +82,7 @@ contract KittyFactory is KittyContract, KittyAdmin {
     {
         require(_gen0Counter < CREATION_LIMIT_GEN0, "gen0 limit exceeded");
 
-        _gen0Counter = _gen0Counter.add(1);
+        _gen0Counter += 1;
         return _createKitty(0, 0, 0, _genes, msg.sender);
     }
 
@@ -174,14 +169,14 @@ contract KittyFactory is KittyContract, KittyAdmin {
 
     function _setBreedCooldownEnd(Kitty storage _kitty) internal {
         _kitty.cooldownEndTime = uint64(
-            block.timestamp.add(cooldowns[_kitty.cooldownIndex])
+            block.timestamp + cooldowns[_kitty.cooldownIndex]
         );
     }
 
     function _incrementBreedCooldownIndex(Kitty storage _kitty) internal {
         // only increment cooldown if not at the cap
         if (_kitty.cooldownIndex < cooldowns.length - 1) {
-            _kitty.cooldownIndex = _kitty.cooldownIndex.add(1);
+            _kitty.cooldownIndex += 1;
         }
     }
 
@@ -192,10 +187,10 @@ contract KittyFactory is KittyContract, KittyAdmin {
     {
         // generation is 1 higher than max of parents
         if (_dad.generation > _mum.generation) {
-            return _dad.generation.add(1);
+            return _dad.generation + 1;
         }
 
-        return _mum.generation.add(1);
+        return _mum.generation + 1;
     }
 
     function _mixDna(

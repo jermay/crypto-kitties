@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: ISC
 pragma solidity ^0.8.24;
 
+import {stdError} from "forge-std/StdError.sol";
+
 import {KittyTestBase} from "./KittyTestBase.sol";
 import {IKittyContract} from "./interfaces/IKittyFactory.sol";
 import {ITestKittyContract} from "./interfaces/ITestHelpers.sol";
@@ -112,6 +114,16 @@ contract KittyContractTests is KittyTestBase {
         assertEq(kittyContract.ownerOf(kitty.kittyId), newOwner, "owner");
         assertEq(kittyContract.balanceOf(kittyOwner), 0, "old owner count");
         assertEq(kittyContract.balanceOf(newOwner), 1, "new owner count");
+    }
+
+    function test_transfer_ShouldRevertWithAnArithmeticErrorIfTheOwnersCountWouldUnderflow() public {
+        // a corrupted count (0 while owning a kitty): checked arithmetic, not SafeMath (#108)
+        addKitty(kitty);
+        kittyContract.setOwnerKittyCount(kittyOwner, 0);
+
+        vm.prank(kittyOwner);
+        vm.expectRevert(stdError.arithmeticError);
+        kittyContract.transfer(newOwner, kitty.kittyId);
     }
 
     function test_transfer_ShouldEmitATransferEvent() public {
