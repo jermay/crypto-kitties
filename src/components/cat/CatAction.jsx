@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { formatEther } from 'viem';
+import { formatEther, parseEther } from 'viem';
 import PropTypes from 'prop-types';
 import {
   Button, Alert, InputGroup, Form
@@ -11,6 +11,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { selectOfferByKittyId } from '../market/offerSlice';
 import { sireOfferSelected } from '../breed/breedSlice';
 import { selectTransactionInFlight } from '../transaction/transactionSlice';
+import { offerTypes } from '../js/kittyConstants';
 
 const SELL_STATUS = {
   notForSale: 'Not For Sale',
@@ -27,6 +28,22 @@ const SELL_STATUS = {
 const KittyAlert = styled(Alert)`
   width: 19rem;
 `;
+
+/**
+ * The price in wei, or null if `text` is not a valid price (empty, not a number, negative).
+ * @param {string} text the price in ETH, as typed
+ */
+function parsePrice(text) {
+  if (!text) {
+    return null;
+  }
+  try {
+    const wei = parseEther(text);
+    return wei >= 0n ? wei : null;
+  } catch {
+    return null;
+  }
+}
 
 const emptyMessage = {
   text: '',
@@ -46,6 +63,7 @@ export default function CatAction(props) {
   } = props;
 
   const dispatch = useDispatch();
+  const isSire = btnText === offerTypes.sire;
 
   const user = useSelector((state) => state.wallet.account);
   const offer = useSelector((state) => selectOfferByKittyId(state, kittyId));
@@ -63,11 +81,26 @@ export default function CatAction(props) {
     }
   }, [offer]);
 
-  const [price, setPrice] = useState(undefined);
+  const [price, setPrice] = useState('');
+  const priceWei = parsePrice(price);
+  // a 0 ETH offer is allowed, but most likely a mistake: ask first
+  const [confirmZero, setConfirmZero] = useState(false);
   const onPriceChange = (e) => setPrice(e.target.value);
 
   const onCreateOfferClicked = (event) => {
     event.preventDefault();
+    if (priceWei === null) {
+      return;
+    }
+    if (priceWei === 0n) {
+      setConfirmZero(true);
+      return;
+    }
+    handleCreateOfferClicked(price);
+  };
+
+  const onZeroPriceConfirmed = () => {
+    setConfirmZero(false);
     handleCreateOfferClicked(price);
   };
 
@@ -79,6 +112,28 @@ export default function CatAction(props) {
   let sellDisplay = null;
   switch (sellStatus) {
     case SELL_STATUS.setPrice: {
+      if (confirmZero) {
+        const question = isSire
+          ? `Offer kitty #${kittyId} as a sire for 0 ETH? Anyone can breed with it for just the gas fee.`
+          : `Sell kitty #${kittyId} for 0 ETH? Anyone can buy it for just the gas fee.`;
+        sellDisplay = (
+          <div>
+            <KittyAlert variant="warning">{question}</KittyAlert>
+            <Button
+              variant="warning"
+              className="mr-2"
+              onClick={onZeroPriceConfirmed}
+              disabled={transactionInFlight}
+            >
+              {`Yes, ${btnText.toLowerCase()} for 0 ETH`}
+            </Button>
+            <Button variant="secondary" onClick={() => setConfirmZero(false)}>
+              Cancel
+            </Button>
+          </div>
+        );
+        break;
+      }
       sellDisplay = (
         <Form inline onSubmit={onCreateOfferClicked}>
           <InputGroup>
@@ -88,13 +143,14 @@ export default function CatAction(props) {
               type="number"
               min={0}
               step={0.001}
+              value={price}
               onChange={onPriceChange}
-              placeholer="Set Price"
+              placeholder="Price"
             />
           </InputGroup>
           <InputGroup.Append>
             <InputGroup.Text>ETH</InputGroup.Text>
-            <Button type="submit" disabled={transactionInFlight}>
+            <Button type="submit" disabled={transactionInFlight || priceWei === null}>
               {`${btnText} Kitty`}
             </Button>
             <Button

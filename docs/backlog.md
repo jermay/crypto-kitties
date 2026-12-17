@@ -5,11 +5,10 @@ Each issue gets its own branch when it's picked up; write `Fixes #N` in the PR d
 closes when the PR is merged.
 
 Open as of 2026-12-17 (from a front-end UI/UX review; the smaller findings are the "UI polish" idea below).
-#118 is fixed on `fix/breed-empty-list` and closes when that PR is merged.
+#119 is fixed on `fix/offer-price` and closes when that PR is merged.
 
 | Issue | Title | Labels |
 |---|---|---|
-| #118 | Breed page: Set as Mum / Dad on an empty list crashes the app | bug, UI |
 | #119 | Sell / Sire offers: validate the price, confirm a zero price | bug, UI |
 
 ## Ideas (not ready for an issue yet)

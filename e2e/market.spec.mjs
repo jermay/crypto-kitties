@@ -63,3 +63,43 @@ test('sells an own kitty after approving the marketplace, then cancels the offer
   expect(await chain.market('hasActiveOffer', [6n])).toBe(false);
   expect((await chain.kitty('ownerOf', [6n])).toLowerCase()).toBe(ACCOUNTS.buyer);
 });
+
+// #119: the owner has approved the marketplace (seed) and owns #8, which is not offered
+test.describe('offer price (#119)', () => {
+  test.use({ account: ACCOUNTS.owner, });
+
+  for (const { action, plural, } of [
+    { action: 'Sell', plural: 'Selling', },
+    { action: 'Sire', plural: 'Siring', },
+  ]) {
+    test(`${action}: needs a valid price and asks before offering for 0 ETH`, async ({
+      page, wallet, chain,
+    }) => {
+      await wallet.connect();
+      await page.getByRole('link', { name: 'My Kitties', exact: true, }).click();
+      const kitty = page.getByTestId('kitty-8');
+      await kitty.getByRole('button', { name: action, exact: true, }).click();
+
+      const price = kitty.getByPlaceholder('Price');
+      const submit = kitty.getByRole('button', { name: `${action} Kitty`, exact: true, });
+      await expect(price).toBeVisible();
+      await expect(submit).toBeDisabled();
+      await price.fill('-1');
+      await expect(submit).toBeDisabled();
+
+      // 0 ETH: asks first; Cancel goes back to the price
+      await price.fill('0');
+      await submit.click();
+      await expect(kitty.getByText('for 0 ETH?')).toBeVisible();
+      await kitty.getByRole('button', { name: 'Cancel', exact: true, }).click();
+      await expect(price).toHaveValue('0');
+      expect(await chain.market('hasActiveOffer', [8n])).toBe(false);
+
+      await submit.click();
+      await kitty.getByRole('button', { name: `Yes, ${action.toLowerCase()} for 0 ETH`, }).click();
+      await expect(kitty).toContainText(`${plural} For: 0 ETH`);
+      const [, offerPrice, , , isSireOffer, active] = await chain.market('getOffer', [8n]);
+      expect([offerPrice, isSireOffer, active]).toEqual([0n, action === 'Sire', true]);
+    });
+  }
+});
