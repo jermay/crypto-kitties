@@ -53,7 +53,7 @@ const messagesByAction = [
   },
   {
     prefix: buySireRites.typePrefix,
-    pending: 'Kittes getting to know each other...',
+    pending: 'Kitties getting to know each other...',
   },
   {
     prefix: removeOffer.typePrefix,

@@ -1,8 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import PropTypes from 'prop-types';
-import {
-  Accordion, Alert, Button, Card
-} from 'react-bootstrap';
+import { Alert, Button, Card } from 'react-bootstrap';
 import moment from 'moment';
 import styled from 'styled-components';
 
@@ -29,6 +27,9 @@ export default function CatFeatures({ model, }) {
   const { cat, dna, } = model;
   const [onCooldown, setOnCooldown] = useState(false);
   const [toReadyTxt, setToReadyTxt] = useState('');
+  // details open / closed: a plain toggle, as react-bootstrap's Accordion animates with
+  // findDOMNode (deprecated in StrictMode)
+  const [showDetails, setShowDetails] = useState(false);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -68,50 +69,47 @@ export default function CatFeatures({ model, }) {
     ? (
       <Alert variant="info">
         <small>
-          Ready to breed
-          {toReadyTxt}
+          {`Ready to breed ${toReadyTxt}`}
         </small>
       </Alert>
     )
     : null;
 
   return (
-    <Accordion>
-      <PlainCard>
-        <CardHeader>
-          <Accordion.Toggle as={BtnSecondary} eventKey="0">
-            <strong>
+    <PlainCard>
+      <CardHeader>
+        <BtnSecondary aria-expanded={showDetails} onClick={() => setShowDetails(!showDetails)}>
+          <strong>
+            <span>
+              #
+              {cat.kittyId}
+              {' '}
+              Gen
+              {' '}
+              {cat.generation}
+              {' '}
+              <span role="img" aria-label="timer clock">⏲</span>
               <span>
-                #
-                {cat.kittyId}
+                {cat.cooldown.name}
                 {' '}
-                Gen
-                {' '}
-                {cat.generation}
-                {' '}
-                <span role="img" aria-label="timer clock">⏲</span>
-                <span>
-                  {cat.cooldown.name}
-                  {' '}
-                  (
-                  {cat.cooldown.durationName}
-                  )
-                </span>
+                (
+                {cat.cooldown.durationName}
+                )
               </span>
-            </strong>
-            <DnaViewer dna={dna} />
-          </Accordion.Toggle>
-        </CardHeader>
-      </PlainCard>
-      <Accordion.Collapse eventKey="0">
+            </span>
+          </strong>
+          <DnaViewer dna={dna} />
+        </BtnSecondary>
+      </CardHeader>
+      {showDetails ? (
         <Card.Body>
           {breedCountdown}
           <div className="d-flex flex-column">
             {cattributes}
           </div>
         </Card.Body>
-      </Accordion.Collapse>
-    </Accordion>
+      ) : null}
+    </PlainCard>
   );
 }
 

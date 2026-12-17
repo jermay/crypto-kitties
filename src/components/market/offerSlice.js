@@ -7,6 +7,7 @@ import { normalize, schema } from 'normalizr';
 import { offerTypes } from '../js/kittyConstants';
 import Service from '../js/service';
 import { createTransactionThunk } from '../transaction/transactionSlice';
+import { RequestStatus } from '../js/utils';
 
 
 const offerAdapter = createEntityAdapter({
@@ -63,6 +64,8 @@ const offerSlice = createSlice({
   initialState: offerAdapter.getInitialState({
     event: null,
     error: null,
+    // loading the offers (getOffers): idle until the first load starts
+    status: RequestStatus.idle,
   }),
   reducers: {
     offerCreated: offerAdapter.addOne,
@@ -85,10 +88,21 @@ const offerSlice = createSlice({
       offerAdapter.setAll(state, []);
       state.event = null;
       state.error = null;
+      state.status = RequestStatus.idle;
     },
   },
   extraReducers: (builder) => {
-    builder.addCase(getOffers.fulfilled, offerAdapter.setAll);
+    builder
+      .addCase(getOffers.pending, (state) => {
+        state.status = RequestStatus.loading;
+      })
+      .addCase(getOffers.fulfilled, (state, action) => {
+        offerAdapter.setAll(state, action.payload);
+        state.status = RequestStatus.succeeded;
+      })
+      .addCase(getOffers.rejected, (state) => {
+        state.status = RequestStatus.failed;
+      });
   },
 });
 

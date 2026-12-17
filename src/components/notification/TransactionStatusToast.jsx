@@ -6,8 +6,9 @@ import styled from 'styled-components';
 import { RequestStatus } from '../js/utils';
 import { dismissTransStatus, selectAllTransStatus } from './transStatusSlice';
 
+// fixed: stays on screen when the page is scrolled
 const ToastTopLeft = styled(Toast)`
-    position: absolute;
+    position: fixed;
     left: 1rem;
     top: 4rem;
     z-index: 1020;

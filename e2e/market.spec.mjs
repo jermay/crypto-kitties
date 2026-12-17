@@ -103,3 +103,20 @@ test.describe('offer price (#119)', () => {
     });
   }
 });
+
+test('says so when there are no offers', async ({ page, wallet, chain, }) => {
+  await wallet.connect();
+  await page.getByRole('link', { name: 'Marketplace', exact: true, }).click();
+  await expect(page.getByTestId('offer-1')).toBeVisible();
+  await expect(page.getByText('No kitties for sale')).toHaveCount(0);
+
+  // the owner, outside the app, withdraws every offer
+  await chain.inOneBlock(async () => {
+    for (const id of [1n, 2n, 3n, 4n, 5n]) {
+      await chain.sendMarket(ACCOUNTS.owner, 'removeOffer', [id]); // eslint-disable-line no-await-in-loop
+    }
+  });
+  await expect(page.getByText('No kitties for sale')).toBeVisible();
+  await page.getByRole('button', { name: 'Sire Offers', }).click();
+  await expect(page.getByText('No sire offers')).toBeVisible();
+});

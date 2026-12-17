@@ -1,3 +1,4 @@
+/* global window, document -- the scroll checks run in the browser */
 import { test, expect } from './fixtures.mjs';
 
 // One transaction at a time (#63). With automine off a sent transaction stays pending until the
@@ -88,4 +89,24 @@ test('a rejected transaction unlocks; the next one replaces its message', async 
   await expect(page.getByText('Successfully purchased kitty #2')).toBeVisible();
   await expect(page.getByText('Cancelled by user')).toHaveCount(0);
   await expect(page.getByTestId('offer-1')).toBeVisible();
+});
+
+test('the transaction message shows on screen when the page is scrolled down', async ({
+  page, wallet,
+}) => {
+  const status = page.getByRole('alert').filter({ hasText: 'Transaction Status', });
+  // a short window, so the offer at the end of the list needs scrolling
+  await page.setViewportSize({ width: 1280, height: 400, });
+  const buy3 = page.getByTestId('offer-3').getByRole('button', { name: 'Buy', });
+  await buy3.scrollIntoViewIfNeeded();
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(300);
+
+  await wallet.rejectNextTransaction();
+  await buy3.click();
+  await expect(status).toContainText('Cancelled by user');
+  // still scrolled down (the failure message stays until closed): all of it on screen
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(300);
+  await expect(status).toBeInViewport({ ratio: 1, });
 });

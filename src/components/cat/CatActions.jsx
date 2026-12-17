@@ -10,6 +10,11 @@ import { buyOffer, cancelOffer } from '../market/offerSaga';
 import { selectIsApproved } from '../wallet/walletSlice';
 import ApproveMarket from '../market/ApproveMarket';
 
+const SIRE_APPROVAL_MESSAGE = 'In order to offer your kitties as sires you need to give the '
+  + 'Marketplace permission to breed with your kitties on your behalf. '
+  + 'This is required so the buyer and the owner do not need to be online '
+  + 'at the same time.';
+
 
 export default function CatActions({ kittyId, isBuyMode, }) {
   const dispatch = useDispatch();
@@ -62,7 +67,11 @@ export default function CatActions({ kittyId, isBuyMode, }) {
   let action;
   if (askForApproval) {
     action = (
-      <ApproveMarket handleApproveCancel={handleApproveCancel} />
+      <ApproveMarket
+        handleApproveCancel={handleApproveCancel}
+        // the default message is about selling
+        message={offerType === offerTypes.sire ? SIRE_APPROVAL_MESSAGE : undefined}
+      />
     );
   } else {
     switch (offerType) {
