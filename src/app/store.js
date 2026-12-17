@@ -10,6 +10,7 @@ import transactionReducer from '../components/transaction/transactionSlice';
 import walletReducer from '../components/wallet/walletSlice';
 import networkReducer from '../components/wallet/networkSlice';
 import kittyCreatorReducer from '../components/admin/kittyCreatorSlice';
+import factoryReducer from '../components/factory/factorySlice';
 
 const sagaMiddleware = createSagaMidleware();
 
@@ -23,6 +24,7 @@ export default configureStore({
     transaction: transactionReducer,
     networks: networkReducer,
     kittyCreators: kittyCreatorReducer,
+    factory: factoryReducer,
   },
   middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(sagaMiddleware),
 });
