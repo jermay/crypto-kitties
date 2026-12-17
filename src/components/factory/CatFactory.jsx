@@ -80,7 +80,7 @@ export default function CatFactory() {
           <CatBox model={cat.model} />
         </Col>
         <Col lg={8}>
-          <Tabs variant="pills" defaultActiveKey="CatColors" id="cat-factory">
+          <Tabs variant="pills" defaultActiveKey="CatColors" id="cat-factory" transition={false}>
             <Tab eventKey="CatColors" title="Cat Colors">
               <CatSettings
                 type={Cattribute.TYPES.basic}
