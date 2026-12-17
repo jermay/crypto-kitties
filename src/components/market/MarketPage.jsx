@@ -4,14 +4,16 @@ import { Button, Alert, ButtonGroup } from 'react-bootstrap';
 
 import Offer from './Offer';
 import { offerTypes } from '../js/kittyConstants';
-import { OfferEventDismiss, selectOfferIdsByType } from './offerSlice';
+import { OfferEventDismiss, selectOfferIdsByType, selectOfferRequestStatus } from './offerSlice';
 import { MarketTransType } from './offerSaga';
+import { RequestStatus } from '../js/utils';
 
 
 export default function MarketPage() {
   const dispatch = useDispatch();
   const [currOfferType, setCurrOfferType] = useState(offerTypes.sell);
   const offerIds = useSelector((state) => selectOfferIdsByType(state, currOfferType));
+  const offersStatus = useSelector(selectOfferRequestStatus);
 
   const eventData = useSelector((state) => state.offers.event);
   let eventAlert = null;
@@ -41,6 +43,17 @@ export default function MarketPage() {
 
   const offerBoxes = offerIds.map((id) => <Offer key={id} tokenId={id} />);
 
+  let emptyMessage = null;
+  if (!offerIds.length) {
+    if (offersStatus === RequestStatus.failed) {
+      emptyMessage = 'The offers could not be loaded.';
+    } else if (offersStatus === RequestStatus.succeeded) {
+      emptyMessage = currOfferType === offerTypes.sire ? 'No sire offers' : 'No kitties for sale';
+    } else {
+      emptyMessage = 'Loading offers...';
+    }
+  }
+
   return (
     <div>
       <h1>Kitty Marketplace</h1>
@@ -60,6 +73,7 @@ export default function MarketPage() {
           Sire Offers
         </Button>
       </ButtonGroup>
+      {emptyMessage ? <p>{emptyMessage}</p> : null}
       <div className="d-flex flex-wrap">
         {offerBoxes}
       </div>

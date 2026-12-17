@@ -6,6 +6,7 @@ import { normalize, schema } from 'normalizr';
 
 import Service from '../js/service';
 import { createTransactionThunk } from '../transaction/transactionSlice';
+import { RequestStatus } from '../js/utils';
 
 const catAdapter = createEntityAdapter({
   // sort by kittyId descending
@@ -68,6 +69,8 @@ const catSlice = createSlice({
   initialState: catAdapter.getInitialState({
     newKittenId: null,
     error: null,
+    // loading the kitties (getKitties): idle until the first load starts
+    status: RequestStatus.idle,
     genZeroCount: null,
     genZeroLimit: null,
   }),
@@ -88,11 +91,21 @@ const catSlice = createSlice({
       catAdapter.setAll(state, []);
       state.newKittenId = null;
       state.error = null;
+      state.status = RequestStatus.idle;
     },
   },
   extraReducers: (builder) => {
     builder
-      .addCase(getKitties.fulfilled, catAdapter.setAll)
+      .addCase(getKitties.pending, (state) => {
+        state.status = RequestStatus.loading;
+      })
+      .addCase(getKitties.fulfilled, (state, action) => {
+        catAdapter.setAll(state, action.payload);
+        state.status = RequestStatus.succeeded;
+      })
+      .addCase(getKitties.rejected, (state) => {
+        state.status = RequestStatus.failed;
+      })
       .addCase(fetchKitty.fulfilled, catAdapter.upsertOne)
       .addCase(fetchKittiesForIds.fulfilled, catAdapter.upsertMany)
       .addCase(getGen0KittyCount.fulfilled, (state, action) => {
@@ -120,6 +133,8 @@ export const {
   selectById: selectKittyById,
   selectIds: selectKittyIds,
 } = catAdapter.getSelectors((state) => state.kitties);
+
+export const selectKittiesStatus = (state) => state.kitties.status;
 
 export const selectKittiesByOwner = createSelector(
   [selectAllKitties, (_, owner) => owner],
