@@ -4,7 +4,8 @@ Bugs and planned work are tracked in [GitHub Issues](https://github.com/jermay/c
 Each issue gets its own branch when it's picked up; write `Fixes #N` in the PR description so the issue
 closes when the PR is merged.
 
-Open as of 2026-12-17 (from a front-end UI/UX review; the smaller findings are the "UI polish" idea below):
+Open as of 2026-12-17 (from a front-end UI/UX review; the smaller findings are the "UI polish" idea below).
+#118 is fixed on `fix/breed-empty-list` and closes when that PR is merged.
 
 | Issue | Title | Labels |
 |---|---|---|

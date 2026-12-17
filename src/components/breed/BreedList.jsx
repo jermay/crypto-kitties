@@ -39,7 +39,10 @@ export default function BreedList(props) {
   } = props;
 
   const [pageNum, setPageNum] = useState(0);
-  const model = useCurrentKitty(kittyIds, pageNum);
+  // the list can shrink while a later kitty is shown (e.g. a sire offer is withdrawn):
+  // stay within it
+  const index = Math.min(pageNum, Math.max(kittyIds.length - 1, 0));
+  const model = useCurrentKitty(kittyIds, index);
 
   useEffect(() => {
     // reset the page number when the list changes
@@ -83,7 +86,9 @@ export default function BreedList(props) {
     isReady: false,
     msg: '',
   };
-  if (model.offer && listType !== BreedListType.sire) {
+  if (!model.kitty) {
+    // empty list, or the kitty is still loading: nothing to set as a parent
+  } else if (model.offer && listType !== BreedListType.sire) {
     readyStatus.msg = model.offer.isSireOffer
       ? 'Not Ready: Siring'
       : 'Not Ready: On Sale';
@@ -94,26 +99,48 @@ export default function BreedList(props) {
     readyStatus.msg = 'Ready';
   }
 
-  const prevDisabled = (pageNum === 0);
-  const nextDisabled = (pageNum >= (kittyIds.length - 1));
+  const prevDisabled = (index === 0);
+  const nextDisabled = (index >= (kittyIds.length - 1));
 
   const onPrevKittyClicked = () => {
     if (prevDisabled) {
       return;
     }
-    const prev = pageNum - 1;
-    setPageNum(prev);
+    setPageNum(index - 1);
     setOnCooldown(isOnCoolDown());
   };
 
   const onNextKittyClicked = () => {
-    if (pageNum === (kittyIds.length - 1)) {
+    if (nextDisabled) {
       return;
     }
-    const next = pageNum + 1;
-    setPageNum(next);
+    setPageNum(index + 1);
     setOnCooldown(isOnCoolDown());
   };
+
+  let kittyDisplay = null;
+  if (kittyIds.length === 0) {
+    kittyDisplay = (
+      <p className="m-3">{isSireList() ? 'No sire offers' : 'No kitties'}</p>
+    );
+  } else if (model.kitty) {
+    kittyDisplay = (
+      <>
+        <Row>
+          <span>{model.offer ? `${formatEther(BigInt(model.offer.price))} ETH ` : ''}</span>
+          <Badge
+            variant={readyStatus.isReady ? 'success' : 'secondary'}
+            className="m-1"
+          >
+            {readyStatus.msg}
+          </Badge>
+        </Row>
+        <MediumCatContainer>
+          <CatBox model={model.kitty} />
+        </MediumCatContainer>
+      </>
+    );
+  }
 
   return (
     <div className="d-flex flex-column align-items-center">
@@ -157,18 +184,7 @@ export default function BreedList(props) {
           Next Kitty
         </Button>
       </ButtonGroup>
-      <Row>
-        <span>{model.offer ? `${formatEther(BigInt(model.offer.price))} ETH ` : ''}</span>
-        <Badge
-          variant={readyStatus.isReady ? 'success' : 'secondary'}
-          className="m-1"
-        >
-          {readyStatus.msg}
-        </Badge>
-      </Row>
-      <MediumCatContainer>
-        <CatBox model={model.kitty} />
-      </MediumCatContainer>
+      {kittyDisplay}
     </div>
   );
 }
