@@ -104,3 +104,24 @@ test('shows the last kitty when the one shown leaves the list (#118)', async ({
   await expect(page.getByRole('button', { name: 'Set as Dad', })).toBeEnabled();
   await expect(page.getByRole('button', { name: 'Next Kitty', })).toBeDisabled();
 });
+
+test('a resting kitty\'s details say when it is ready to breed again', async ({ page, wallet, }) => {
+  await wallet.connect();
+  await page.getByRole('link', { name: 'Breed', exact: true, }).click();
+  await showInBreedList(page, 6);
+  await page.getByRole('button', { name: 'Set as Mum', }).click();
+  await showInBreedList(page, 7);
+  await page.getByRole('button', { name: 'Set as Dad', }).click();
+  await page.getByRole('button', { name: 'Give them some privacy', }).click();
+  await expect(page.getByRole('heading', { name: 'A new kitten is born!', })).toBeVisible();
+
+  await page.getByRole('link', { name: 'My Kitties', exact: true, }).click();
+  const kitty = page.getByTestId('kitty-6');
+  await kitty.getByRole('button', { name: /^#6 Gen 0/, }).click();
+  await expect(kitty.getByText('Ready to breed in a minute')).toBeVisible();
+  await expect(kitty.getByText('Eye Shape:', { exact: false, })).toBeVisible();
+
+  // closes again
+  await kitty.getByRole('button', { name: /^#6 Gen 0/, }).click();
+  await expect(kitty.getByText('Eye Shape:', { exact: false, })).toBeHidden();
+});
