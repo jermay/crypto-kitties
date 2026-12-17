@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { isAddress } from 'viem';
 import { Button, Form } from 'react-bootstrap';
 import { useDispatch, useSelector } from 'react-redux';
 import styled from 'styled-components';
@@ -14,31 +15,62 @@ export default function AdminPage() {
   const kittyCreators = useSelector(selectAllKittyCreators);
   const transactionInFlight = useSelector(selectTransactionInFlight);
   const [newCreator, setNewCreator] = useState('');
+  // the creator whose removal waits for confirmation
+  const [toRemove, setToRemove] = useState(null);
 
-  const onRemoveCreatorClicked = (address) => {
+  const onRemoveConfirmed = (address) => {
+    setToRemove(null);
     dispatch(removeKittyCreator(address));
   };
 
   const kittyCreatorItems = kittyCreators.map((c) => (
-    <Address key={c}>
-      {c}
-      <Button
-        variant="danger"
-        size="sm"
-        className="ml-auto"
-        onClick={() => onRemoveCreatorClicked(c)}
-        disabled={transactionInFlight}
-      >
-        X
-      </Button>
+    <Address key={c} data-testid={`creator-${c}`} className="d-flex align-items-center">
+      {toRemove === c
+        ? (
+          <>
+            <span className="mr-2">{`Remove ${c}?`}</span>
+            <Button
+              variant="danger"
+              size="sm"
+              className="mr-2"
+              onClick={() => onRemoveConfirmed(c)}
+              disabled={transactionInFlight}
+            >
+              Yes, remove
+            </Button>
+            <Button variant="secondary" size="sm" onClick={() => setToRemove(null)}>
+              Cancel
+            </Button>
+          </>
+        )
+        : (
+          <>
+            <span className="mr-2">{c}</span>
+            <Button
+              variant="danger"
+              size="sm"
+              onClick={() => setToRemove(c)}
+              disabled={transactionInFlight}
+            >
+              Remove
+            </Button>
+          </>
+        )}
     </Address>
   ));
 
-  const onCreatorChanged = (e) => setNewCreator(e.target.value);
+  const onCreatorChanged = (e) => setNewCreator(e.target.value.trim());
+  const validAddress = isAddress(newCreator);
 
-  const onAddCreatorClicked = (event) => {
+  const onAddCreatorClicked = async (event) => {
     event.preventDefault();
-    dispatch(addKittyCreator(newCreator));
+    if (!validAddress) {
+      return;
+    }
+    const result = await dispatch(addKittyCreator(newCreator));
+    if (addKittyCreator.fulfilled.match(result)) {
+      setNewCreator('');
+    }
   };
 
   return (
@@ -52,9 +84,11 @@ export default function AdminPage() {
         <Form.Group>
           <Form.Control
             placeholder="Kitty Creator address"
+            value={newCreator}
             onChange={onCreatorChanged}
+            isInvalid={newCreator !== '' && !validAddress}
           />
-          <Button type="submit" disabled={transactionInFlight}>
+          <Button type="submit" disabled={transactionInFlight || !validAddress}>
             Add
           </Button>
         </Form.Group>
