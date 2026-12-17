@@ -29,8 +29,10 @@ test('the sliders follow Default Kitty and Random Kitty', async ({ page, wallet,
   // Random Kitty with Math.random() fixed just below 1: the highest values it picks
   await page.evaluate(() => { Math.random = () => 0.999; });
   await page.getByRole('button', { name: 'Random Kitty', }).click();
-  await expect(eyeShape).toHaveValue('6');
-  await expect(eyeShape).toHaveAccessibleName('Eye Shape Suprised');
+  await expect(eyeShape).toHaveValue('7');
+  await expect(eyeShape).toHaveAccessibleName('Eye Shape Sleepy');
+  await page.getByRole('tab', { name: 'Cat Colors', }).click();
+  await expect(slider(page, 'Body Color')).toHaveValue('99');
 });
 
 test('keeps the design when leaving the page while the new kitty is on its way', async ({

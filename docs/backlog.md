@@ -21,8 +21,6 @@ Add rough ideas here; open an issue once one is clear enough to work on.
   kitty creator state changes without an event), locked-ether 1, block-timestamp 1 (cooldowns: fine for a
   demo), arbitrary-send-eth 1 (paying the seller: by design). Fix or silence each with a reason, then turn
   `lint_on_build` on.
-- **Cat Factory: Random Kitty never picks a gene's max value** (`CatModel.getRandom`:
-  `Math.floor(Math.random() * (max - min)) + min`), e.g. never eye shape 7 or colour 99.
 - **Gas: gene tables as packed constants** (for a gas optimization pass). `_geneRanges()` builds three
   `uint256[10]` memory arrays on every call; the gen-0 DNA check adds ~18.8k gas to `createKittyGen0`.
   Measured (optimizer off): memory arrays 24.6k per check, packed `constant`s (one byte per gene, shift +
