@@ -104,7 +104,7 @@ contract KittyFactoryTests is KittyTestBase {
 
     // Create Gen 0 Kitty (each test starts with testKittyCreator added and one gen 0 kitty created)
 
-    uint256 internal constant GEN0_GENES = 1234567812345678;
+    uint256 internal constant GEN0_GENES = 1234567812345643; // 12 34 56 78 1 2 34 56 4 3
 
     function createGen0Kitty() internal returns (address testKittyCreator) {
         testKittyCreator = account3;
@@ -169,6 +169,77 @@ contract KittyFactoryTests is KittyTestBase {
         vm.prank(testAccount);
         vm.expectRevert("must be a kitty creator");
         kittyFactory.createKittyGen0(GEN0_GENES);
+    }
+
+    // createKittyGen0 DNA validation (gene ranges: see geneRange below)
+
+    /// lowest valid value of every gene: 10 10 10 10 1 0 10 10 0 0
+    uint256 internal constant MIN_GENES = 1010101010101000;
+    /// highest valid value of every gene: 99 99 99 99 7 3 99 99 4 7
+    uint256 internal constant MAX_GENES = 9999999973999947;
+
+    /// returns _dna with gene `index` (0 = body colour, leftmost) replaced by `value`
+    function withGene(uint256 dna, uint256 index, uint256 value) internal pure returns (uint256) {
+        // number of digits to the right of the gene
+        uint256 shift = 0;
+        for (uint256 i = 9; i > index; i--) {
+            (uint256 d,,) = geneRange(i);
+            shift += d;
+        }
+        (uint256 digits,,) = geneRange(index);
+        uint256 low = dna % (10 ** shift);
+        uint256 high = dna / (10 ** (shift + digits));
+        return (high * (10 ** digits) + value) * (10 ** shift) + low;
+    }
+
+    function expectGen0Reverts(uint256 dna, address creator, string memory context) internal {
+        vm.prank(creator);
+        try kittyFactory.createKittyGen0(dna) {
+            fail(string.concat(context, ": DNA ", vm.toString(dna), " was accepted"));
+        } catch Error(string memory reason) {
+            assertEq(reason, "invalid dna", context);
+        }
+    }
+
+    function test_createGen0Kitty_ShouldAcceptTheLowestAndHighestValidGenes() public {
+        address creator = createGen0Kitty();
+
+        addGen0Kitty(MIN_GENES, creator);
+        addGen0Kitty(MAX_GENES, creator);
+
+        (, uint256 minGenes,,,,,,,) = kittyFactory.getKitty(2);
+        (, uint256 maxGenes,,,,,,,) = kittyFactory.getKitty(3);
+        assertEq(minGenes, MIN_GENES, "min");
+        assertEq(maxGenes, MAX_GENES, "max");
+    }
+
+    function test_createGen0Kitty_ShouldRevertIfAGeneIsBelowItsMin() public {
+        address creator = createGen0Kitty();
+
+        for (uint256 i = 0; i < 10; i++) {
+            (,uint256 min,) = geneRange(i);
+            if (min == 0) continue;
+            expectGen0Reverts(withGene(MIN_GENES, i, min - 1), creator, string.concat("gene ", vm.toString(i)));
+        }
+    }
+
+    function test_createGen0Kitty_ShouldRevertIfAGeneIsAboveItsMax() public {
+        address creator = createGen0Kitty();
+
+        for (uint256 i = 0; i < 10; i++) {
+            (uint256 digits,, uint256 max) = geneRange(i);
+            if (max == 10 ** digits - 1) continue; // every value that fits is valid (colours)
+            expectGen0Reverts(withGene(MAX_GENES, i, max + 1), creator, string.concat("gene ", vm.toString(i)));
+        }
+    }
+
+    function test_createGen0Kitty_ShouldRevertIfTheDnaIsNot16Digits() public {
+        address creator = createGen0Kitty();
+
+        expectGen0Reverts(0, creator, "zero");
+        expectGen0Reverts(MAX_GENES / 10, creator, "15 digits");
+        expectGen0Reverts(1e16 + MIN_GENES, creator, "17 digits");
+        expectGen0Reverts(type(uint256).max, creator, "max uint");
     }
 
     // Kitties of (each test starts with kitties 1 and 3 owned by contractOwner, 2 by testAccount)

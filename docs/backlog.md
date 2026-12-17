@@ -4,12 +4,7 @@ Bugs and planned work are tracked in [GitHub Issues](https://github.com/jermay/c
 Each issue gets its own branch when it's picked up; write `Fixes #N` in the PR description so the issue
 closes when the PR is merged.
 
-Open as of 2026-12-16 (#108 is fixed on `chore/solidity-0.8` and closes when that PR is merged):
-
-| Issue | Title | Labels |
-|---|---|---|
-| #100 | Contract: validate DNA in `createKittyGen0` | enhancement, Contract |
-| #108 | Contracts: upgrade Solidity 0.5.12 → 0.8 (after #102); done as 0.9.0 | enhancement, Contract |
+Open as of 2026-12-17: none (#100 is fixed on `feat/gen0-dna-validation` and closes when that PR is merged).
 
 ## Ideas (not ready for an issue yet)
 Add rough ideas here; open an issue once one is clear enough to work on.
@@ -27,4 +22,10 @@ Add rough ideas here; open an issue once one is clear enough to work on.
   demo), arbitrary-send-eth 1 (paying the seller: by design). Fix or silence each with a reason, then turn
   `lint_on_build` on.
 - **Cat Factory: the design resets when leaving the page** (local component state), also while its create
-  transaction is pending; the birth alert still shows the new kitten. Cosmetic.
+  transaction is pending; the birth alert still shows the new kitten. Cosmetic. Planned with #100 (the factory
+  is the front end of `createKittyGen0`).
+- **Gas: gene tables as packed constants** (for a gas optimization pass). `_geneRanges()` builds three
+  `uint256[10]` memory arrays on every call; the gen-0 DNA check adds ~18.8k gas to `createKittyGen0`.
+  Measured (optimizer off): memory arrays 24.6k per check, packed `constant`s (one byte per gene, shift +
+  mask, no `10**size`) 14.3k, storage arrays 86k (30 cold `SLOAD`s, never this). Trade-off: hex tables are
+  harder to read. `_mixDna` uses the same tables. Also worth trying: turning the optimizer on.

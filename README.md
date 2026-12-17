@@ -43,6 +43,8 @@ The DNA structure is a 16 digit number with the following breakdown. The Kitten 
 | 14 | Animation | 0-4 |
 | 15 | Mysterious | 0-7 |
 
+`createKittyGen0` rejects DNA with a value outside these ranges ("invalid dna").
+
 ### Cooldown
 
 When parent kitties breed they need time to rest before breeding again. Breed cooldowns are defined below.
