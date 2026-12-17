@@ -23,7 +23,7 @@ export default function CatSettings({ dna, type, handleDnaChange, }) {
             .filter((cattribute) => cattribute.type === type)
             .map((cattribute) => (
               <div className="form-group" key={cattribute.name}>
-                <label htmlFor="formControlRange">
+                <label htmlFor={cattribute.name}>
                   <b>{cattribute.displayName}</b>
                   <Badge variant="dark" className="ml-2" id="headcode">
                     {cattribute.valueName}
@@ -37,7 +37,7 @@ export default function CatSettings({ dna, type, handleDnaChange, }) {
                   min={cattribute.minValue}
                   max={cattribute.maxValue}
                   onChange={handleDnaChange}
-                  defaultValue={cattribute.value}
+                  value={cattribute.value}
                 />
               </div>
             ))
