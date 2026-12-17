@@ -45,3 +45,18 @@ test('buys a sire offer from the Marketplace, approving the marketplace first', 
   await expect(page.getByRole('button', { name: /^#5 Gen 0/, })).toBeVisible();
   await expect(page.getByRole('button', { name: /^#4 Gen 0/, })).toHaveCount(0);
 });
+
+test('offering an own kitty as a sire asks for approval with a siring text', async ({
+  page, wallet,
+}) => {
+  // the buyer has not approved the marketplace yet
+  await wallet.connect();
+  await page.getByRole('link', { name: 'My Kitties', exact: true, }).click();
+  const kitty = page.getByTestId('kitty-6');
+  await kitty.getByRole('button', { name: 'Sire', exact: true, }).click();
+
+  await expect(kitty.getByText(/offer your kitties as sires/)).toBeVisible();
+  await expect(kitty.getByText(/sell your kitties/)).toHaveCount(0);
+  await kitty.getByRole('button', { name: /You are approved/, }).click();
+  await expect(kitty.getByRole('button', { name: 'Sire Kitty', exact: true, })).toBeVisible();
+});
