@@ -36,7 +36,7 @@ export default function AppHeader() {
       <NavLink to="/" className="navbar-brand btn">
         <img
           src="logo192.png"
-          alt="React"
+          alt=""
           width="30"
           height="30"
         />

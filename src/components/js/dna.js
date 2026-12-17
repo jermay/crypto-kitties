@@ -39,7 +39,7 @@ export default class KittyDNA {
       digits: 1,
       defaultValue: 2,
       valueNames: {
-        1: 'Basic', 2: 'Down', 3: 'Right', 4: 'Left', 5: 'Angry', 6: 'Suprised', 7: 'Sleepy',
+        1: 'Basic', 2: 'Down', 3: 'Right', 4: 'Left', 5: 'Angry', 6: 'Surprised', 7: 'Sleepy',
       },
     }),
     new Cattribute({

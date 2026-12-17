@@ -44,9 +44,9 @@ export default function Home() {
       <div className="text-center mt-2">
         <h1>Academy Kitties</h1>
         <p>
-          Collect and breed furrever freinds!
+          Collect and breed furrever friends!
           <br />
-          <GenZeroCounter msg="geneneration zero Kittes already created. Get yours before they're all gone!" />
+          <GenZeroCounter msg="generation zero Kitties already created. Get yours before they're all gone!" />
         </p>
       </div>
       {

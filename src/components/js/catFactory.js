@@ -251,7 +251,7 @@ export class CatEyeLidPart extends CatPart {
         pos.bottom = 4;
         break;
 
-      // Suprised
+      // Surprised
       case 6:
         pos.top = 0;
         pos.bottom = 0;

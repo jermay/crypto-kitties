@@ -169,7 +169,7 @@ export default function BreedPage() {
     case BreedProgress.BIRTH:
       instructionContent = (
         <div>
-          <p className="text-success">Cogratulations! Your parent kitties now need a rest.</p>
+          <p className="text-success">Congratulations! Your parent kitties now need a rest.</p>
           <Button
             variant="primary"
             onClick={onResetParents}
@@ -181,7 +181,7 @@ export default function BreedPage() {
       break;
 
     case BreedProgress.ERROR_SAME_PARENT:
-      instructionContent = <p className="bg-warning text-white">The mum and dad kitty must be different!</p>;
+      instructionContent = <p className="text-danger">The mum and dad kitty must be different!</p>;
       break;
 
     default:
