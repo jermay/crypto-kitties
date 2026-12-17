@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures.mjs';
+import { test, expect, ACCOUNTS } from './fixtures.mjs';
 import { showInBreedList } from './helpers.mjs';
 
 // The buyer owns #6 and #7 (gen 0); the seed made #1-#8, so the first kitten is #9.
@@ -66,4 +66,41 @@ test('keeps the breeding round when leaving the page while the kitten is on its 
   await expect(kittenBox.getByRole('button', { name: /^#9 Gen 1/, })).toBeVisible();
   await expect(parent('Mum').getByRole('button', { name: /^#6 Gen 0/, })).toBeVisible();
   await expect(parent('Dad').getByRole('button', { name: /^#7 Gen 0/, })).toBeVisible();
+});
+
+test.describe('as the owner (no sire offers from others)', () => {
+  test.use({ account: ACCOUNTS.owner, });
+
+  test('an empty list says so and nothing can be set as a parent (#118)', async ({ page, wallet, }) => {
+    await wallet.connect();
+    await page.getByRole('link', { name: 'Breed', exact: true, }).click();
+    await expect(page.getByRole('button', { name: /^#\d+ Gen/, }).first()).toBeVisible();
+
+    await page.getByRole('button', { name: 'Sire Offers', }).click();
+    await expect(page.getByText('No sire offers')).toBeVisible();
+    await expect(page.getByText('Ready', { exact: true, })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Set as Mum', })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Set as Dad', })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Next Kitty', })).toBeDisabled();
+  });
+});
+
+test('shows the last kitty when the one shown leaves the list (#118)', async ({
+  page, wallet, chain,
+}) => {
+  // the buyer sees the owner's sire offers #4 and #5
+  await wallet.connect();
+  await page.getByRole('link', { name: 'Breed', exact: true, }).click();
+  await page.getByRole('button', { name: 'Sire Offers', }).click();
+  await page.getByRole('button', { name: 'Next Kitty', }).click();
+  const shown = page.getByRole('button', { name: /^#[45] Gen/, });
+  const shownId = Number((await shown.textContent()).match(/^#(\d+)/)[1]);
+  const otherId = shownId === 4 ? 5 : 4;
+
+  // the owner, outside the app, withdraws the offer shown
+  await chain.sendMarket(ACCOUNTS.owner, 'removeOffer', [BigInt(shownId)]);
+
+  await expect(page.getByRole('button', { name: new RegExp(`^#${otherId} Gen`), })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Set as Dad', })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Next Kitty', })).toBeDisabled();
 });
