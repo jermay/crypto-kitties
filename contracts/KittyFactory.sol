@@ -81,6 +81,7 @@ contract KittyFactory is KittyContract, KittyAdmin {
         returns (uint256)
     {
         require(_gen0Counter < CREATION_LIMIT_GEN0, "gen0 limit exceeded");
+        require(_isValidDna(_genes), "invalid dna");
 
         _gen0Counter += 1;
         return _createKitty(0, 0, 0, _genes, msg.sender);
@@ -203,12 +204,11 @@ contract KittyFactory is KittyContract, KittyAdmin {
             uint256 randomSeed,
             uint256 randomValues
         ) = _getSeedValues(_seed);
-        uint256[10] memory geneSizes = [uint256(2), 2, 2, 2, 1, 1, 2, 2, 1, 1];
-        // valid range of each gene (matches the front end's src/components/js/dna.js):
-        // 4 colours 10-99, eye shape 1-7, pattern 0-3, 2 pattern colours 10-99,
-        // animation 0-4, mysterious 0-7
-        uint256[10] memory geneMins = [uint256(10), 10, 10, 10, 1, 0, 10, 10, 0, 0];
-        uint256[10] memory geneMaxs = [uint256(99), 99, 99, 99, 7, 3, 99, 99, 4, 7];
+        (
+            uint256[10] memory geneSizes,
+            uint256[10] memory geneMins,
+            uint256[10] memory geneMaxs
+        ) = _geneRanges();
         uint256[10] memory geneArray;
         uint256 mask = 1;
         uint256 i;
@@ -287,6 +287,44 @@ contract KittyFactory is KittyContract, KittyAdmin {
         }
 
         return newGenes;
+    }
+
+    /// @dev number of digits and valid range of each gene, in DNA order (left to right).
+    /// Matches the front end's src/components/js/dna.js and the README's DNA table:
+    /// 4 colours 10-99, eye shape 1-7, pattern 0-3, 2 pattern colours 10-99,
+    /// animation 0-4, mysterious 0-7
+    function _geneRanges()
+        internal
+        pure
+        returns (
+            uint256[10] memory sizes,
+            uint256[10] memory mins,
+            uint256[10] memory maxs
+        )
+    {
+        sizes = [uint256(2), 2, 2, 2, 1, 1, 2, 2, 1, 1];
+        mins = [uint256(10), 10, 10, 10, 1, 0, 10, 10, 0, 0];
+        maxs = [uint256(99), 99, 99, 99, 7, 3, 99, 99, 4, 7];
+    }
+
+    /// @dev true if every gene of _genes is in its valid range and there are no
+    /// digits left over (a body colour of 10-99 also makes it exactly 16 digits)
+    function _isValidDna(uint256 _genes) internal pure returns (bool) {
+        (
+            uint256[10] memory sizes,
+            uint256[10] memory mins,
+            uint256[10] memory maxs
+        ) = _geneRanges();
+        // read the genes from the right: the last gene is the lowest digits
+        for (uint256 i = NUM_CATTRIBUTES; i > 0; i--) {
+            uint256 dnaMod = 10**sizes[i - 1];
+            uint256 gene = _genes % dnaMod;
+            if (gene < mins[i - 1] || gene > maxs[i - 1]) {
+                return false;
+            }
+            _genes = _genes / dnaMod;
+        }
+        return _genes == 0;
     }
 
     /// @dev returns _gene unchanged if it is within [_min, _max],

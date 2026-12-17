@@ -15,6 +15,7 @@ export default function BirthAlert(props) {
       className="w-100 ml-4"
       variant="success"
       dismissible
+      transition={false}
       show={show}
       onClose={handleBirthEventClose}
     >

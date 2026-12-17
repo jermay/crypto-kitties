@@ -760,8 +760,9 @@ export class CatModel {
   static getRandom() {
     const random = new KittyDNA();
     random.cattributes.forEach((cattribute) => {
+      // any value from min to max, both included
       const newVal = Math.floor(
-        (Math.random() * (cattribute.maxValue - cattribute.minValue))
+        (Math.random() * (cattribute.maxValue - cattribute.minValue + 1))
       ) + cattribute.minValue;
 
       // eslint-disable-next-line no-param-reassign

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   Tabs, Tab, Button, Col, Row, Badge
@@ -12,14 +12,15 @@ import BirthAlert from './BirthAlert';
 import { createGen0Kitty, selectKittyById, newKittenIdClear } from '../cat/catSlice';
 import GenZeroCounter from '../cat/GenZeroCounter';
 import { selectTransactionInFlight } from '../transaction/transactionSlice';
-
-const initialCatModel = new CatModel();
+import { factoryGenesSet, factoryReset, selectFactoryGenes } from './factorySlice';
 
 
 export default function CatFactory() {
   const dispatch = useDispatch();
 
-  const [cat, setCat] = useState({ model: initialCatModel, });
+  // the design is kept in the store, so it survives leaving the page
+  const genes = useSelector(selectFactoryGenes);
+  const model = useMemo(() => new CatModel({ genes, }), [genes]);
   const kitten = useSelector((state) => selectKittyById(state, state.kitties.newKittenId));
   const transactionInFlight = useSelector(selectTransactionInFlight);
 
@@ -29,24 +30,19 @@ export default function CatFactory() {
     const cattributeName = event.target.id;
     const value = +event.target.value;
 
-    setCat((oldState) => {
-      const newModel = oldState.model.mewtate(cattributeName, value);
-      return { model: newModel, };
-    });
+    dispatch(factoryGenesSet(model.mewtate(cattributeName, value).dna.dna));
   };
 
   const handleSetDefaultKitty = () => {
-    const defaultCat = new CatModel();
-    setCat({ model: defaultCat, });
+    dispatch(factoryReset());
   };
 
   const handleSetRandomKitty = () => {
-    const randomCat = CatModel.getRandom();
-    setCat({ model: randomCat, });
+    dispatch(factoryGenesSet(CatModel.getRandom().dna.dna));
   };
 
   const handleCreateKitty = () => {
-    dispatch(createGen0Kitty(cat.model.dna.dna));
+    dispatch(createGen0Kitty(model.dna.dna));
   };
 
   const handleBirthEventClose = () => {
@@ -77,21 +73,21 @@ export default function CatFactory() {
       </div>
       <Row>
         <Col lg={4}>
-          <CatBox model={cat.model} />
+          <CatBox model={model} />
         </Col>
         <Col lg={8}>
-          <Tabs variant="pills" defaultActiveKey="CatColors" id="cat-factory">
+          <Tabs variant="pills" defaultActiveKey="CatColors" id="cat-factory" transition={false}>
             <Tab eventKey="CatColors" title="Cat Colors">
               <CatSettings
                 type={Cattribute.TYPES.basic}
-                dna={cat.model.dna}
+                dna={model.dna}
                 handleDnaChange={handleDnaChange}
               />
             </Tab>
             <Tab eventKey="Cattributes" title="Cattributes">
               <CatSettings
                 type={Cattribute.TYPES.cattribute}
-                dna={cat.model.dna}
+                dna={model.dna}
                 handleDnaChange={handleDnaChange}
               />
             </Tab>
